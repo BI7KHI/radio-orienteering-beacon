@@ -1,5 +1,5 @@
 $begin 'AnsoftProject'
-	Created='Fri Dec 11 01:16:39 2026'
+	Created='Fri Dec 11 01:27:55 2026'
 	Product='ElectronicsDesktop'
 	FileOwnedByWorkbench=false
 	$begin 'Desktop'
@@ -128,7 +128,7 @@ $begin 'AnsoftProject'
 		$end 'Scripts'
 		$begin 'Symbols'
 			$begin 'whip35'
-				ModTime=1796923000
+				ModTime=1796923676
 				Library=''
 				ModSinceLib=false
 				LibLocation='Project'
@@ -142,7 +142,7 @@ $begin 'AnsoftProject'
 			$end 'whip35'
 		$end 'Symbols'
 		$begin 'DefInfo'
-			whip35(1002, 0, 0, 0, '', 1796923000, '', 'whip35', '', '', '', '', '', 'Design.bmp', '', 'Project', '', '', 1796923000, '', 0, 0)
+			whip35(1002, 0, 0, 0, '', 1796923676, '', 'whip35', '', '', '', '', '', 'Design.bmp', '', 'Project', '', '', 1796923676, '', 0, 0)
 		$end 'DefInfo'
 		$begin 'Compdefs'
 			$begin 'whip35'
@@ -181,7 +181,7 @@ $begin 'AnsoftProject'
 		ObjsEnabledForDeformation()
 		'Port Validation Settings'='Standard'
 		'Save Adaptive support files'=false
-		SolutionType='HFSS Hybrid Modal Network'
+		SolutionType='HFSS Hybrid Terminal Network'
 		$begin 'DrivenOptions'
 			AutoOpen=false
 		$end 'DrivenOptions'
@@ -208,8 +208,10 @@ $begin 'AnsoftProject'
 			$begin 'Properties'
 				VariableProp('Lcoil', 'UD', '', '20uH')
 				VariableProp('Rcoil', 'UD', '', '1ohm')
+				VariableProp('Xcoil', 'UD', '', '2*pi*3.55e6*Lcoil/10')
+				VariableProp('Rsh', 'UD', '', 'Rcoil/10')
 			$end 'Properties'
-			VariableOrders[2: 'Lcoil', 'Rcoil']
+			VariableOrders[4: 'Lcoil', 'Rcoil', 'Xcoil', 'Rsh']
 			$begin 'Editor3D Doc Preferences'
 				BackgroundColorVersion=1
 				'Plane Background'=0
@@ -223,7 +225,7 @@ $begin 'AnsoftProject'
 			WorkingCS=1
 			$begin 'GeometryCore'
 				BlockVersionID=3
-				DataVersion=1
+				DataVersion=2
 				NativeKernel='PARASOLID'
 				NativeKernelVersionID=25
 				Units='mm'
@@ -950,7 +952,42 @@ $begin 'AnsoftProject'
 				$end 'GeometryDependencies'
 			$end 'GeometryCore'
 			$begin 'AssignedEntities'
-				AssignedObject[5: 12, 21, 30, 42, 54]
+				AssignedObject[6: 6, 12, 21, 30, 42, 54]
+				$begin 'AssignedFace'
+					kID=40
+					$begin 'FaceData'
+						ParentObjectID=30
+						NormalValid=false
+						$begin 'FaceGeomTopol'
+							FaceTopol(1, 4, 4, 4)
+							$begin 'FaceGeometry'
+								Area=0.0012
+								FcUVMid(2.74438674910393e-17, 2.43209995951701e-17, 0.15)
+								$begin 'FcTolVts'
+									TolVt(-0.002, 0, 0, 5e-07)
+									TolVt(-0.00199999999999994, 4.82436794902991e-17, 0.3, 5e-07)
+									TolVt(0.00200000000000006, 4.86419991903403e-17, 0.3, 5e-07)
+									TolVt(0.002, 3.98319700041184e-19, -7.34788079488412e-19, 5e-07)
+								$end 'FcTolVts'
+							$end 'FaceGeometry'
+						$end 'FaceGeomTopol'
+					$end 'FaceData'
+				$end 'AssignedFace'
+				$begin 'AssignedEdge'
+					kID=32
+					$begin 'EdgeData'
+						ParentObjectID=30
+						ParentFaces[1: 40]
+						$begin 'EdgeGeomTopol'
+							EdgeFaces(40)
+							$begin 'EdTolVts'
+								TolVt(-0.00199999999999994, 4.82436794902991e-17, 0.3, 5e-07)
+								TolVt(0.00200000000000006, 4.86419991903403e-17, 0.3, 5e-07)
+							$end 'EdTolVts'
+							EdgeMidPoint(5.48877349820787e-17, 4.84428393403197e-17, 0.3)
+						$end 'EdgeGeomTopol'
+					$end 'EdgeData'
+				$end 'AssignedEdge'
 			$end 'AssignedEntities'
 			GroupByMaterial=true
 			GroupSheetByMaterial=true
@@ -984,10 +1021,18 @@ $begin 'AnsoftProject'
 				'Thin Sources'=false
 			$end 'GlobalBoundData'
 			$begin 'Boundaries'
-				NextUniqueID=1
+				NextUniqueID=5
 				MoveBackwards=false
-				$begin 'Rad1'
+				$begin 'GroundPEC'
 					ID=0
+					BoundType='Perfect E'
+					IsComponent=false
+					Objects(6)
+					ParentBndID=-1
+					InfGroundPlane=false
+				$end 'GroundPEC'
+				$begin 'Rad1'
+					ID=1
 					BoundType='Radiation'
 					IsComponent=false
 					Objects(54)
@@ -996,8 +1041,41 @@ $begin 'AnsoftProject'
 					IsFssReference=false
 					IsForPML=false
 				$end 'Rad1'
+				$begin 'CoilRLC'
+					ID=2
+					BoundType='Impedance'
+					IsComponent=false
+					Objects(42)
+					ParentBndID=-1
+					Resistance='Rsh'
+					Reactance='Xcoil'
+					InfGroundPlane=false
+				$end 'CoilRLC'
+				$begin 'FeedSheet_T1'
+					ID=4
+					BoundType='Terminal'
+					IsComponent=false
+					Edges(32)
+					ParentBndID=3
+					ImpedanceType='Impedance'
+					TerminalResistance='50ohm'
+				$end 'FeedSheet_T1'
+				$begin 'Port1'
+					ID=3
+					BoundType='Lumped Port'
+					IsComponent=false
+					Faces(40)
+					LumpedPortType='Terminal'
+					DoDeembed=false
+					ParentBndID=-1
+					RenormalizeAllTerminals=true
+					TerminalIDList(4)
+					LumpedPortSheetID=-1
+					Impedance='50ohm'
+				$end 'Port1'
 			$end 'Boundaries'
 			$begin 'ProductSpecificData'
+				TerminalReferenceConductors(6)
 				$begin 'SBRTxRxSettings'
 				$end 'SBRTxRxSettings'
 				$begin 'SBRCreepingWaveSettings'
@@ -1068,20 +1146,32 @@ $begin 'AnsoftProject'
 				AllowPhiForLayeredGeometry=true
 			$end 'MeshSettings'
 			$begin 'MeshOperations'
-				NextUniqueID=1
+				NextUniqueID=2
 				MoveBackwards=false
-				$begin 'len1'
+				$begin 'len_cond'
 					RefineInside=false
 					ID=0
 					Type='LengthBased'
 					IsComponent=false
 					Enabled=true
-					Objects(12, 21, 42, 30)
+					Objects(12, 21)
 					RestrictElem=false
 					NumMaxElem='100000'
 					RestrictLength=true
 					MaxLength='1m'
-				$end 'len1'
+				$end 'len_cond'
+				$begin 'len_port'
+					RefineInside=false
+					ID=1
+					Type='LengthBased'
+					IsComponent=false
+					Enabled=true
+					Objects(30, 42)
+					RestrictElem=false
+					NumMaxElem='200000'
+					RestrictLength=true
+					MaxLength='0.001m'
+				$end 'len_port'
 			$end 'MeshOperations'
 		$end 'MeshSetup'
 		$begin 'AnalysisSetup'
@@ -1097,7 +1187,8 @@ $begin 'AnsoftProject'
 					SetupType='HfssDriven'
 					SolveType='Single'
 					Frequency='3.55MHz'
-					MaxDeltaE=0.1
+					MaxDeltaS=0.02
+					UseMatrixConv=false
 					MaximumPasses=2
 					MinimumPasses=1
 					MinimumConvergedPasses=1
@@ -1112,6 +1203,11 @@ $begin 'AnsoftProject'
 					SetLambdaTarget=false
 					Target=0.3333
 					UseMaxTetIncrease=false
+					PortAccuracy=2
+					UseABCOnPort=false
+					SetPortMinMaxTri=false
+					PortMinTri=100
+					PortMaxTri=500
 					DrivenSolverType='Direct Solver'
 					EnhancedLowFreqAccuracy=false
 					EnhancedFEBIPreconditioner=false
@@ -1128,8 +1224,20 @@ $begin 'AnsoftProject'
 					PerError=1
 					PerRefine=30
 					$begin 'Sweeps'
-						NextUniqueID=0
+						NextUniqueID=1
 						MoveBackwards=false
+						$begin 'Sweep1'
+							ID=0
+							IsEnabled=true
+							RangeType='LinearCount'
+							RangeStart='3.51MHz'
+							RangeEnd='3.6MHz'
+							RangeCount=10
+							Type='Discrete'
+							SaveFields=false
+							SaveRadFields=false
+							SMatrixOnlySolveMode='Auto'
+						$end 'Sweep1'
 					$end 'Sweeps'
 				$end 'Setup1'
 			$end 'SolveSetups'
@@ -1142,9 +1250,12 @@ $begin 'AnsoftProject'
 		$end 'Optimetrics'
 		$begin 'Solutions'
 			FieldType='NoIncidentWave'
+			UseIncidentVoltage=true
 			IncludePortPostProcessing=false
 			UsePerElementArrayPower=true
 			UseSpecifiedIncidentPower=false
+			SourceEntry(ID=3, Index=0, Terminal=false, Terminated=false, Magnitude='1V', Phase='0deg')
+			SourceEntry(ID=3, Index=0, Terminal=true, Terminated=false, Resistance='50ohm', Reactance='0ohm')
 			'Use Weighted Element Pattern Postprocessing Mode'=false
 			$begin 'Contexts'
 				NextUniqueID=1
@@ -1168,7 +1279,7 @@ $begin 'AnsoftProject'
 				$end 'SurfaceMeshSummary'
 			$end 'FieldsCalculator'
 			$begin 'PlotDefaults'
-				Default_SolutionId=15
+				Default_SolutionId=19
 				Default_PlotFolder='Automatic'
 				Default_Phase='0deg'
 				Default_Freq='0.00355GHz'
@@ -1262,23 +1373,23 @@ $begin 'AnsoftProject'
 				MoveBackwards=false
 			$end 'NearFieldSetups'
 			RadFieldComputationVersion=1.8
-			RadfieldHeaderFile='RAD7D794194817969230114.tmp'
+			RadfieldHeaderFile='RAD060C1802417969236834.tmp'
 			RadPowerMethod=0
 		$end 'RadField'
 		$begin 'SolutionManager'
 			$begin 'SimSetup'
 				TypeName='BaseSetup'
-				ID=13
+				ID=17
 				Name='Setup1'
 				$begin 'Solution'
-					ID=14
+					ID=18
 					Name='AdaptivePass'
 					$begin 'SimDataExtractor'
 						IsPortOnly=false
 					$end 'SimDataExtractor'
 				$end 'Solution'
 				$begin 'Solution'
-					ID=15
+					ID=19
 					Name='LastAdaptive'
 					$begin 'SimDataExtractor'
 						$begin 'Sweeps'
@@ -1333,27 +1444,46 @@ $begin 'AnsoftProject'
 								Column='1ohm'
 								Units='ohm'
 							$end 'Sweep'
+							$begin 'Sweep'
+								Variable='Xcoil'
+								Column='44610615.6809751uH'
+								Units='uH'
+							$end 'Sweep'
+							$begin 'Sweep'
+								Variable='Rsh'
+								Column='0.1ohm'
+								Units='ohm'
+							$end 'Sweep'
 						$end 'Sweeps'
+						IsPortOnly=false
+					$end 'SimDataExtractor'
+				$end 'Solution'
+				$begin 'Solution'
+					ID=23
+					Name='Sweep1'
+					$begin 'SimDataExtractor'
 						IsPortOnly=false
 					$end 'SimDataExtractor'
 				$end 'Solution'
 			$end 'SimSetup'
 			$begin 'Version ID Map'
-				V=10
+				V=15
 				$begin 'Setup'
 					N='Setup1'
 					V=0
 					Soln(N='AdaptivePass', V=0)
 					Soln(N='LastAdaptive', V=0)
+					Soln(N='Sweep1', V=0)
 				$end 'Setup'
-				IQM=11
+				IQM=16
 			$end 'Version ID Map'
 			$begin 'ID Map'
 				$begin 'Setup'
 					N='Setup1'
-					I=13
-					Soln(N='AdaptivePass', I=14)
-					Soln(N='LastAdaptive', I=15)
+					I=17
+					Soln(N='AdaptivePass', I=18)
+					Soln(N='LastAdaptive', I=19)
+					Soln(N='Sweep1', I=23)
 				$end 'Setup'
 			$end 'ID Map'
 			ValidationCacheHeader=''
@@ -1369,7 +1499,7 @@ $begin 'AnsoftProject'
 		Notes=$begin_cdata$ $end_cdata$
 		$begin 'AnimationSetups'
 		$end 'AnimationSetups'
-		CacheHeaderFile='HDR7D794194817969230115.tmp'
+		CacheHeaderFile='HDR060C1802417969236835.tmp'
 	$end 'HFSSModel'
 	$begin 'DataInstances'
 		DesignEditor='TopLevel'
