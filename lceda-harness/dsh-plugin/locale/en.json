@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "LCEDA viewer",
+    "description": "Live schematic/PCB canvas, pipeline stages and human intervention for EasyEDA Pro, in the right sidebar.",
+    "detail": "docs/DETAIL.md"
+  }
+}

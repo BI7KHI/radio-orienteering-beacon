@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>LCEDA 原生操作</title>
+<style>
+  html,body{margin:0;height:100%;background:#0f1420;color:#dfe6f3;font:13px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+  #bar{height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#171e2c;border-bottom:1px solid #26314a;font-size:12px}
+  #bar .dot{width:8px;height:8px;border-radius:4px;background:#ef5350}
+  #bar .dot.ok{background:#3ecf8e}
+  #bar button{background:#1b2436;color:#dfe6f3;border:1px solid #26314a;border-radius:5px;padding:3px 8px;cursor:pointer;font:inherit}
+  #bar button:hover{border-color:#4f8cff}
+  #wrap{position:absolute;inset:34px 0 0 0;display:flex;align-items:center;justify-content:center;background:#0b0f18;overflow:hidden}
+  #screen{max-width:100%;max-height:100%;object-fit:contain;outline:none;cursor:crosshair;image-rendering:auto;background:#fff}
+  #hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:#8b97ad;pointer-events:none}
+  #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:#f5a623;font-size:12px;line-height:1.8}
+</style>
+</head>
+<body>
+<div id="bar">
+  <span class="dot" id="dot"></span>
+  <span id="meta">未连接</span>
+  <span style="flex:1"></span>
+  <button id="fit">适应</button>
+  <button id="actual">1:1</button>
+  <button id="reconnect">重连</button>
+</div>
+<div id="wrap">
+  <img id="screen" alt="LCEDA" />
+  <div id="hint">点击画面后可直接操作：左键=选择/拖拽，右键=菜单，滚轮=缩放；中文输入请用 EDA 内输入框</div>
+  <div id="err"></div>
+</div>
+<script>
+const BASE = location.origin;
+const img = document.getElementById('screen');
+const dot = document.getElementById('dot');
+const meta = document.getElementById('meta');
+const errBox = document.getElementById('err');
+let seq = 0, busy = false, natW = 1600, natH = 900, scale = 1, running = true;
+
+function showErr(text) {
+  errBox.style.display = 'flex';
+  errBox.innerHTML = text;
+  dot.classList.remove('ok');
+}
+
+async function loop() {
+  if (!running) return;
+  if (busy) { setTimeout(loop, 60); return; }
+  busy = true;
+  try {
+    const r = await fetch(BASE + '/frame?t=' + Date.now());
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const blob = await r.blob();
+    natW = Number(r.headers.get('X-Width') || natW);
+    natH = Number(r.headers.get('X-Height') || natH);
+    const next = URL.createObjectURL(blob);
+    const prev = img.src;
+    img.src = next;
+    if (prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+    dot.classList.add('ok');
+    errBox.style.display = 'none';
+    meta.textContent = `${natW}×${natH}  ${new Date().toLocaleTimeString()}`;
+  } catch (e) {
+    showErr(`无法连接编辑通道（CDP 7800）。<br>请确认 LCEDA 以 --remote-debugging-port=9222 启动，且 cdp.mjs 在运行。`);
+  }
+  busy = false;
+  setTimeout(loop, 80);
+}
+
+function sendEvt(e) {
+  return fetch(BASE + '/input', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(e),
+  }).catch(() => {});
+}
+
+function norm(ev) {
+  const r = img.getBoundingClientRect();
+  return { x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height };
+}
+
+let down = false;
+img.addEventListener('mousemove', (ev) => { if (down) { const p = norm(ev); sendEvt({ t: 'm', type: 'move', ...p, button: 'left' }); } });
+img.addEventListener('mousedown', (ev) => {
+  ev.preventDefault(); img.focus();
+  down = true;
+  const p = norm(ev);
+  sendEvt({ t: 'm', type: 'down', ...p, button: ev.button === 2 ? 'right' : ev.button === 1 ? 'middle' : 'left' });
+});
+window.addEventListener('mouseup', (ev) => {
+  if (!down) return;
+  down = false;
+  const p = norm(ev);
+  sendEvt({ t: 'm', type: 'up', ...p, button: ev.button === 2 ? 'right' : ev.button === 1 ? 'middle' : 'left' });
+});
+img.addEventListener('contextmenu', (ev) => ev.preventDefault());
+img.addEventListener('wheel', (ev) => { ev.preventDefault(); const p = norm(ev); sendEvt({ t: 'w', ...p, dy: ev.deltaY }); }, { passive: false });
+
+const VK = { Enter: 13, Escape: 27, Backspace: 8, Delete: 46, Tab: 9, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Home: 36, End: 35, PageUp: 33, PageDown: 34 };
+function mods(ev) { return (ev.altKey ? 1 : 0) | (ev.ctrlKey ? 2 : 0) | (ev.metaKey ? 4 : 0) | (ev.shiftKey ? 8 : 0); }
+document.addEventListener('keydown', (ev) => {
+  if (!document.hasFocus()) return;
+  if (ev.ctrlKey && ev.shiftKey) return; // leave devtools shortcuts alone
+  ev.preventDefault();
+  sendEvt({ t: 'k', type: 'down', key: ev.key, code: ev.code, vk: ev.keyCode || VK[ev.key] || 0, modifiers: mods(ev), text: ev.key.length === 1 ? ev.key : '' });
+});
+document.addEventListener('keyup', (ev) => {
+  ev.preventDefault();
+  sendEvt({ t: 'k', type: 'up', key: ev.key, code: ev.code, vk: ev.keyCode || VK[ev.key] || 0, modifiers: mods(ev) });
+});
+
+document.getElementById('fit').onclick = () => { img.style.maxWidth = '100%'; img.style.maxHeight = '100%'; };
+document.getElementById('actual').onclick = () => { img.style.maxWidth = 'none'; img.style.maxHeight = 'none'; };
+document.getElementById('reconnect').onclick = () => { running = true; loop(); };
+
+loop();
+</script>
+</body>
+</html>

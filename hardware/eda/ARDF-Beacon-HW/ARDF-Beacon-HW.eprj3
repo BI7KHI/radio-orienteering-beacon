@@ -1,0 +1,150 @@
+{
+  "name": "ARDF-Beacon-HW",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-09 23:55:00",
+  "updated_at": "2026-12-09 23:55:00",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "ARDF beacon transmitter: dual-band 3.5 MHz / 144 MHz, ESP32-C3 + Si5351",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "daadf60bd14ae4fd",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "03f4ff684208a954": {
+        "uuid": "03f4ff684208a954",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "140c3d90b6c48168": {
+        "uuid": "140c3d90b6c48168",
+        "name": "Schematic1",
+        "board": "03f4ff684208a954",
+        "source": "",
+        "version": "1796923187545",
+        "updateTime": 1796923187545
+      }
+    },
+    "sheets": {
+      "bc44f58efe457a31": {
+        "uuid": "bc44f58efe457a31",
+        "title": "P1_BMS",
+        "schematic_uuid": "140c3d90b6c48168",
+        "zIndex": 1,
+        "source": "",
+        "version": "1796921388129",
+        "updateTime": 1796921388129
+      },
+      "86bcd8cc546a61a0": {
+        "uuid": "86bcd8cc546a61a0",
+        "title": "P2_Power",
+        "schematic_uuid": "140c3d90b6c48168",
+        "zIndex": 2,
+        "source": "",
+        "version": "1796921388872",
+        "updateTime": 1796921388872
+      },
+      "0888c4c2fcf84a77": {
+        "uuid": "0888c4c2fcf84a77",
+        "title": "P3_MCU",
+        "schematic_uuid": "140c3d90b6c48168",
+        "zIndex": 4,
+        "source": "",
+        "version": "1796922682842",
+        "updateTime": 1796922682842
+      },
+      "be1e432a84c14554": {
+        "uuid": "be1e432a84c14554",
+        "title": "P4_Synth",
+        "schematic_uuid": "140c3d90b6c48168",
+        "zIndex": 8,
+        "source": "",
+        "version": "1796921063910",
+        "updateTime": 1796921063910
+      },
+      "712059d367915f7f": {
+        "uuid": "712059d367915f7f",
+        "title": "P5_PA_3V5",
+        "schematic_uuid": "140c3d90b6c48168",
+        "zIndex": 16,
+        "source": "",
+        "version": "1796923055019",
+        "updateTime": 1796923055019
+      },
+      "7fc078091daf63ea": {
+        "uuid": "7fc078091daf63ea",
+        "title": "P6_PA_144",
+        "schematic_uuid": "140c3d90b6c48168",
+        "zIndex": 32,
+        "source": "",
+        "version": "1796923187545",
+        "updateTime": 1796923187545
+      },
+      "e9f2fed03547700f": {
+        "uuid": "e9f2fed03547700f",
+        "title": "P7_Antenna",
+        "schematic_uuid": "140c3d90b6c48168",
+        "zIndex": 64,
+        "source": "",
+        "version": "1796919585034",
+        "updateTime": 1796919585034
+      }
+    },
+    "pcbs": {
+      "debdde57667cdf62": {
+        "uuid": "debdde57667cdf62",
+        "title": "PCB1",
+        "board": "03f4ff684208a954",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1796831315282",
+        "updateTime": 1796831315282
+      }
+    },
+    "panels": {
+      "7a721c7851a9a937": {
+        "uuid": "7a721c7851a9a937",
+        "title": "Panel1",
+        "zIndex": null
+      }
+    },
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "daadf60bd14ae4fd",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  }
+}

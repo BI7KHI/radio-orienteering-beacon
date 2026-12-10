@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>LCEDA 协作观察窗</title>
+<style>
+  :root{--bg:#0f1420;--panel:#171e2c;--line:#26314a;--text:#dfe6f3;--muted:#8b97ad;--ok:#3ecf8e;--warn:#f5a623;--bad:#ef5350;--accent:#4f8cff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:13px/1.5 "Segoe UI",system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{font-size:14px;margin:0;font-weight:600;letter-spacing:.02em}
+  .pill{padding:2px 9px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--muted)}
+  .pill.run{color:var(--ok);border-color:#245c45}
+  .pill.paused{color:var(--warn);border-color:#5c4a24}
+  .pill.waiting-approval{color:var(--warn);border-color:#5c4a24}
+  .pill.error{color:var(--bad);border-color:#5c2b2b}
+  .pill.done{color:var(--ok);border-color:#245c45}
+  main{flex:1;display:grid;grid-template-columns:1fr 330px;min-height:0}
+  .stage{position:relative;display:flex;align-items:center;justify-content:center;background:#0b0f18;overflow:hidden}
+  .stage img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+  .stage .empty{color:var(--muted)}
+  .toolbar{position:absolute;left:12px;top:12px;display:flex;gap:6px}
+  aside{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+  .sec{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .sec h2{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .stages{display:flex;flex-direction:column;gap:4px;max-height:190px;overflow:auto}
+  .st{display:flex;gap:8px;align-items:center;padding:3px 6px;border-radius:5px;font-size:12px}
+  .st .dot{width:7px;height:7px;border-radius:50%;background:#38445c}
+  .st.done .dot{background:var(--ok)} .st.active{background:#1f2a3f} .st.active .dot{background:var(--accent)}
+  .st.fail .dot{background:var(--bad)}
+  .log{flex:1;overflow:auto;font:12px/1.45 Consolas,monospace;padding:8px 12px;white-space:pre-wrap;color:#b9c4d8}
+  .log .t{color:#5d6b85}
+  .notes{max-height:120px;overflow:auto;font-size:12px}
+  .notes div{padding:3px 0;border-bottom:1px dashed #222b3d}
+  input,textarea,button{font:inherit}
+  input[type=text]{width:100%;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:#121a29;color:var(--text)}
+  button{padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:#1b2436;color:var(--text);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:#22375f;border-color:#2f4d80}
+  .row{display:flex;gap:6px;flex-wrap:wrap}
+  @media (max-width:760px){
+    main{grid-template-columns:1fr;grid-template-rows:minmax(180px,1fr) auto}
+    aside{border-left:none;border-top:1px solid var(--line);max-height:46%}
+    header h1{font-size:12px}
+    .sec{padding:8px 10px}
+    .stages{max-height:96px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>LCEDA 协作观察窗</h1>
+  <span class="pill" id="project">—</span>
+  <span class="pill" id="stage">idle</span>
+  <span class="pill" id="status">—</span>
+  <span style="flex:1"></span>
+  <span class="pill" id="session">no session</span>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="toolbar">
+      <button id="btnSch" class="primary">原理图</button>
+      <button id="btnPcb">PCB</button>
+      <button id="btnShot">刷新截图</button>
+    </div>
+    <div class="empty" id="empty">等待截图…</div>
+    <img id="shot" alt="EDA canvas" style="display:none" />
+  </section>
+
+  <aside>
+    <div class="sec">
+      <h2>阶段</h2>
+      <div class="stages" id="stages"></div>
+    </div>
+    <div class="sec">
+      <h2>人工介入</h2>
+      <div class="row" style="margin-bottom:6px">
+        <button data-act="pause">暂停</button>
+        <button data-act="resume">继续</button>
+        <button data-act="step">单步</button>
+        <button data-act="approve">通过</button>
+        <button data-act="reject">驳回</button>
+        <button data-act="abort">中止</button>
+      </div>
+      <input type="text" id="msg" placeholder="给 Agent 的指令 / 批注，回车发送" />
+    </div>
+    <div class="sec">
+      <h2>批注</h2>
+      <div class="notes" id="notes"></div>
+    </div>
+    <div class="sec" style="flex:1;display:flex;flex-direction:column;min-height:120px;border-bottom:none">
+      <h2>日志</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let kind = 'sch';
+
+async function api(path, opt) {
+  const r = await fetch(path, opt);
+  return r.headers.get('content-type')?.includes('json') ? r.json() : r.text();
+}
+
+function applyState(s) {
+  $('project').textContent = s.project || '—';
+  $('stage').textContent = s.stage || 'idle';
+  $('session').textContent = s.session ? s.session.slice(0, 8) + '…' : 'no session';
+  const st = $('status');
+  st.textContent = s.status || '—';
+  st.className = 'pill ' + (s.status || '');
+  const stages = s.stages || [];
+  $('stages').innerHTML = stages.map(x =>
+    `<div class="st ${x.status || ''}"><span class="dot"></span><span>${x.name}</span></div>`).join('') || '<span style="color:#8b97ad">无</span>';
+  const log = (s.log || []).slice(-60).map(l => `<div><span class="t">${(l.ts || '').slice(11, 19)}</span> ${escapeHtml(l.msg || '')}</div>`).join('');
+  $('log').innerHTML = log;
+  $('log').scrollTop = $('log').scrollHeight;
+  $('notes').innerHTML = (s.notes || []).slice(-10).map(n => `<div>${escapeHtml(n.text)}${n.x != null ? ` <span class="t">@(${n.x},${n.y})</span>` : ''}</div>`).join('') || '<span style="color:#8b97ad">无</span>';
+}
+
+function escapeHtml(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function refreshShot(force) {
+  const img = $('shot');
+  img.src = `/shot.png?kind=${kind}&t=${Date.now()}${force ? '&refresh=1' : ''}`;
+  img.onload = () => { img.style.display = 'block'; $('empty').style.display = 'none'; };
+}
+
+async function tick() {
+  try { applyState(await api('/state')); } catch (e) {}
+}
+async function send(action, text) {
+  await api('/control', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, text }) });
+  tick();
+}
+
+document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => send(b.dataset.act, ''));
+$('msg').addEventListener('keydown', async (e) => {
+  if (e.key !== 'Enter' || !$('msg').value.trim()) return;
+  const text = $('msg').value.trim();
+  $('msg').value = '';
+  await api('/note', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+  tick();
+});
+$('btnSch').onclick = () => { kind = 'sch'; refreshShot(true); };
+$('btnPcb').onclick = () => { kind = 'pcb'; refreshShot(true); };
+$('btnShot').onclick = () => refreshShot(true);
+
+$('shot').onclick = async (e) => {
+  const r = e.target.getBoundingClientRect();
+  const x = Math.round(e.clientX - r.left), y = Math.round(e.clientY - r.top);
+  const text = prompt('针对该位置的批注（Agent 会在下一阶段读取）：');
+  if (!text) return;
+  await api('/note', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, x, y }) });
+  tick();
+};
+
+tick();
+refreshShot(false);
+setInterval(tick, 2000);
+setInterval(() => refreshShot(false), 9000);
+</script>
+</body>
+</html>

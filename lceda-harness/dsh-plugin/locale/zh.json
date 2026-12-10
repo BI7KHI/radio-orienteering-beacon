@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "嘉立创 EDA 观察窗",
+    "description": "在侧边栏实时查看原理图/PCB 画布与阶段进度，并可暂停、通过或中止 Agent。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "ESP32-C3_series_datasheet": {
+    "file": "ESP32-C3_series_datasheet.pdf",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf",
+    "bytes": 902304,
+    "pages": 78,
+    "pdf_title": "",
+    "sha256": "fede706c39ce663c",
+    "head": "ESP32-C3 Series Datasheet Version 2.5 Ultra-Low-Power SoC with RISC-V Single-Core CPU 2.4 GHz Wi-Fi (802.11b/g/n) and Bluetooth® 5 (LE) Optional flash in the ch"
+  },
+  "ESP32-C3-MINI-1_datasheet": {
+    "file": "ESP32-C3-MINI-1_datasheet.pdf",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
+    "bytes": 1057047,
+    "pages": 48,
+    "pdf_title": "",
+    "sha256": "b53790a43866afb4",
+    "head": "ESP32-C3-MINI-1 ESP32-C3-MINI-1U Datasheet Version 2.2 Small-sized 2.4 GHz Wi-Fi (802.11b/g/n) and Bluetooth® 5 module Built around ESP32-C3 series of SoCs, RIS"
+  },
+  "Si5351A-B-C_datasheet": {
+    "file": "Si5351A-B-C_datasheet.pdf",
+    "url": "https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5351-B.pdf",
+    "bytes": 1531002,
+    "pages": 48,
+    "pdf_title": "Si5351-B I2C-Programmable Any-Frequency CMOS Clock Generator + VCXO",
+    "sha256": "f3bc5285fccafa3f",
+    "head": "Skyworks Solutions, Inc. • Phone [781] 376-3000 • Fax [781] 376-3100 • sales@skyworksinc.com • www.skyworksinc.com Rev. 1.3 • Skyworks Proprietary Information •"
+  },
+  "IRF510_datasheet": {
+    "file": "IRF510_datasheet.pdf",
+    "url": "https://www.vishay.com/docs/91015/irf510.pdf",
+    "bytes": 133729,
+    "pages": 7,
+    "pdf_title": "",
+    "sha256": "cb34415d97792c0c",
+    "head": "IRF510 www.vishay.com Vishay Siliconix S21-0819-Rev. D, 02-Aug-2021 1 Document Number: 91015 For technical questions, contact: hvm@vishay.com THIS DOCUMENT IS S"
+  },
+  "UCC27517_datasheet": {
+    "file": "UCC27517_datasheet.pdf",
+    "url": "https://www.ti.com/lit/ds/symlink/ucc27517.pdf",
+    "bytes": 1222591,
+    "pages": 37,
+    "pdf_title": "UCC2751x Single-Channel, High-Speed, Low-Side Gate Driver (With 4-A Peak Source and 4-A Peak Sink) datasheet (Rev. D)",
+    "sha256": "6b7b8c088746010d",
+    "head": "1 2 3 5 4 VDD GND IN+ OUT IN- UCC27517 Q1 IN+ 4.5 V to 18 V Non-Inverting Input 1 2 3 5 4 VDD GND IN+ OUT IN- UCC27517 Inverting Input V+ C1 R1 VIN- Q1 R1 4.5 V"
+  },
+  "BD139_datasheet": {
+    "file": "BD139_datasheet.pdf",
+    "url": "https://www.st.com/resource/en/datasheet/bd139.pdf",
+    "bytes": 155971,
+    "pages": 9,
+    "pdf_title": "Complementary low voltage transistor",
+    "sha256": "9a72cdfa334700b8",
+    "head": "May 2008 Rev 5 1/9 9 BD135 - BD136 BD139 - BD140 Complementary low voltage transistor Features ■ Products are pre-selected in DC current gain Application ■ Gene"
+  },
+  "TPS562201_datasheet": {
+    "file": "TPS562201_datasheet.pdf",
+    "url": "https://www.ti.com/lit/ds/symlink/tps562201.pdf",
+    "bytes": 1691692,
+    "pages": 28,
+    "pdf_title": "TPS56220x 4.5V to 17V Input, 2A Synchronous Step-Down Voltage Regulator in SOT-23 datasheet (Rev. D)",
+    "sha256": "5f579534dfa90c95",
+    "head": "TPS56220x 4.5V to 17V Input, 2A Synchronous Step-Down Voltage Regulator in SOT-23 1 Features • TPS562201 and TPS562208 2A converter integrated 140mΩ and 84mΩ FE"
+  },
+  "AMS1117_datasheet": {
+    "file": "AMS1117_datasheet.pdf",
+    "url": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+    "bytes": 95151,
+    "pages": 8,
+    "pdf_title": "Microsoft Word - DS1117",
+    "sha256": "189a2651878a87d5",
+    "head": "Advanced Monolithic Systems, Inc. www.advanced-monolithic.com Phone (925) 443-0722 Fax (925) 443-0723 Advanced AMS1117 Monolithic 1A LOW DROPOUT VOLTAGE REGULAT"
+  },
+  "AO3401A_datasheet": {
+    "file": "AO3401A_datasheet.pdf",
+    "url": "https://www.aosmd.com/pdfs/datasheet/AO3401.pdf",
+    "bytes": 324405,
+    "pages": 5,
+    "pdf_title": "",
+    "sha256": "a6abd2ad26b7305d",
+    "head": "AO3401 30V P-Channel MOSFET General Description Product Summary VDS ID (at VGS=-10V) -4.0A RDS(ON) (at VGS=-10V) < 50mW RDS(ON) (at VGS =-4.5V) < 60mW RDS(ON) ("
+  },
+  "SSD1306_datasheet": {
+    "file": "SSD1306_datasheet.pdf",
+    "url": "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf",
+    "bytes": 1876686,
+    "pages": 65,
+    "pdf_title": "SSD1780",
+    "sha256": "d55f875357de96d8",
+    "head": "SOLOMON SYSTECH SEMICONDUCTOR TECHNICAL DATA This document contains information on a new product. Specifications and information herein are subject to change wi"
+  },
+  "TLV9061_datasheet": {
+    "file": "TLV9061_datasheet.pdf",
+    "url": "https://www.ti.com/lit/ds/symlink/tlv9061.pdf",
+    "bytes": 8131061,
+    "pages": 99,
+    "pdf_title": "TLV906xS 10MHz, RRIO, CMOS Operational Amplifiers for Cost-Sensitive Systems datasheet (Rev. N)",
+    "sha256": "886beb416b9396ae",
+    "head": "TLV906xS 10MHz, RRIO, CMOS Operational Amplifiers for Cost-Sensitive Systems 1 Features • Rail-to-rail input and output • Low input offset voltage: ±0.3mV • Uni"
+  },
+  "2SC3357_datasheet": {
+    "file": "2SC3357_datasheet.pdf",
+    "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6166/2SC3357.pdf",
+    "bytes": 640291,
+    "pages": 4,
+    "pdf_title": "",
+    "sha256": "45f907d7355b244d",
+    "head": "SMD Type 2SC3357 NPN Transistors ■Features ●Low noise and high gain ●High power gain ●Large Ptot 1 2 3 ■Simplified outline(SOT-89) 1.Base 2.Collector 3.Emitter "
+  },
+  "TPS54331_datasheet": {
+    "file": "TPS54331_datasheet.pdf",
+    "url": "https://www.ti.com.cn/cn/lit/ds/symlink/tps54331.pdf",
+    "bytes": 2464886,
+    "pages": 40,
+    "pdf_title": "",
+    "sha256": "09e72055a8dc2cd0",
+    "head": "TPS54331 具有 Eco-mode 的 3A、28V 输入、直流/直流降压转换器 1 特性 • 3.5V 至 28V 输入电压范围 • 可调节输出电压低至 0.8V • 集成式 80mΩ 高侧 MOSFET 支持高达 3A 的持续 输出电流 • 使用脉冲跳跃 Eco-mode 在轻负载条件下实现高效 率 • 57"
+  },
+  "MCP4725_datasheet": {
+    "file": "MCP4725_datasheet.pdf",
+    "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/22039d.pdf",
+    "bytes": 1530207,
+    "pages": 50,
+    "pdf_title": "12-Bit DAC with EEPROM Memory in SOT-23-6",
+    "sha256": "746d95dfdaaf0a9d",
+    "head": "© 2009 Microchip Technology Inc. DS22039D-page 1 MCP4725 Features • 12-Bit Resolution • On-Board Non-Volatile Memory (EEPROM) • ±0.2 LSB DNL (typical) • Externa"
+  },
+  "BQ77915_datasheet": {
+    "file": "BQ77915_datasheet.pdf",
+    "url": "https://www.ti.com/lit/ds/symlink/bq77915.pdf",
+    "bytes": 1555580,
+    "pages": 56,
+    "pdf_title": "BQ77915 3-Series to 5-Series Stackable Ultra-Low Power Primary Protector with Autonomous Cell Balancing and HIBERNATE Mode  datasheet (Rev. L)",
+    "sha256": "b4c3be4ca64c0bd0",
+    "head": "BQ77915 3-Series to 5-Series Stackable Ultra-Low Power Primary Protector with Autonomous Cell Balancing and HIBERNATE Mode 1 Features • Ultra-low quiescent curr"
+  },
+  "S8050_datasheet": {
+    "file": "S8050_datasheet.pdf",
+    "url": "https://www.unisonic.com.tw/datasheet/S8050.pdf",
+    "bytes": 447260,
+    "pages": 4,
+    "pdf_title": "",
+    "sha256": "38460f1b524d6b02",
+    "head": "UNISONIC TECHNOLOGIES CO., LTD S8050 NPN SILICON TRANSISTOR www.unisonic.com.tw 1 of 4 Copyright © 2021 Unisonic Technologies Co., Ltd QW-R201-013.E LOW VOLTAGE"
+  },
+  "BAT54S_datasheet": {
+    "file": "BAT54S_datasheet.pdf",
+    "url": "https://goodarksemi.com/docs/datasheets/schottky_diodes/BAT54-A-C-S.pdf",
+    "bytes": 1115814,
+    "pages": 3,
+    "pdf_title": "BAT54/BAT54A/BAT54C/BAT54S",
+    "sha256": "cbf39c069c64da6b",
+    "head": "BAT54x Schottky Diodes Features Absolute Maximum Ratings (TA=25°C unless otherwise noted) 1/3  Low forward voltage  Low turn-on voltage  Fast switching Appli"
+  },
+  "B5819W_datasheet": {
+    "file": "B5819W_datasheet.pdf",
+    "url": "https://www.jscj-elec.com/pdf/b1593bd4bb440b1c04ffde24c56c5f0b.pdf",
+    "bytes": 810977,
+    "pages": 4,
+    "pdf_title": "",
+    "sha256": "45d554174bb6b21b",
+    "head": "SOD-123 Plastic-Encapsulate Diodes B5817W-5819W SCHOTTKY BARRIER DIODE FEATURES For use in low voltage, high frequency inverters Free wheeling, and polarity pro"
+  },
+  "SMBJ15A_datasheet": {
+    "file": "SMBJ15A_datasheet.pdf",
+    "url": "https://www.liownsemi.com/upload/file/contents/2025/05/68240eba5655b.pdf",
+    "bytes": 1466851,
+    "pages": 5,
+    "pdf_title": "",
+    "sha256": "a22ee78c426a9576",
+    "head": "SMBJ-Q Series © 2024 Liown Semiconductor Co., Ltd. Specifications are subject to change without notice. Version: V4 Surface Mount – 600W TVS Diodes Datasheet 1 "
+  },
+  "B340A_datasheet": {
+    "file": "B340A_datasheet.pdf",
+    "url": "https://www.diodes.com/assets/Datasheets/B320A_B360A.pdf",
+    "bytes": 591373,
+    "pages": 7,
+    "pdf_title": "B320A - B360A",
+    "sha256": "1e56d67e7ebfbbd7",
+    "head": "B320A - B360A Document number: DS30891 Rev. 20 - 2 1 of 7 www.diodes.com October 2026 © 2026 Copyright Diodes Incorporated. All Rights Reserved. B320A - B360A 3"
+  },
+  "IP2368_datasheet": {
+    "file": "IP2368_datasheet.pdf",
+    "url": "https://www.chipsourcetek.com/DataSheet/IP2368.pdf",
+    "bytes": 3121215,
+    "pages": 21,
+    "pdf_title": "IP2368_矽源特科技ChipSourceTek",
+    "sha256": "19c5b5a875e85084",
+    "head": "Version1.2 支持PD3.0 等多种快充输入输出协议、支持2~6 节串联电芯 集成升降压驱动 最大充放电功率100W 的电源管理芯片  充放电规格  集成BUCK-BOOST 升降压功率NMOS 驱动  充放电功率最大100W  自适应充电电流调节  外接电阻可设置充满电压，单节锂电池充满电压 可设置"
+  },
+  "TLV9301_datasheet": {
+    "file": "TLV9301_datasheet.pdf",
+    "url": "https://www.ti.com/lit/ds/symlink/tlv9301.pdf",
+    "bytes": 3572087,
+    "pages": 61,
+    "pdf_title": "TLV930x 40-V, 1-MHz, RRO Operational Amplifiers for Cost-Sensitive Systems datasheet (Rev. D)",
+    "sha256": "5c041cedbc0d10af",
+    "head": "TLV930x 40-V, 1-MHz, RRO Operational Amplifiers for Cost-Sensitive Systems 1 Features • Low offset voltage: ±0.5 mV • Low offset voltage drift: ±2 µV/°C • Low n"
+  }
+}

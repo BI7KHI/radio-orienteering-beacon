@@ -1,0 +1,3 @@
+- insert:
+    - id: lceda-view
+      name: '@local/dsh-lceda-view'

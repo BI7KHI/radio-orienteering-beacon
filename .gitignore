@@ -1,0 +1,50 @@
+# ============================================================
+# ARDF Beacon — 工作区 .gitignore
+# 原则：提交"可复现的源"和"交付文档"；不提交临时/生成/授权文件。
+# ============================================================
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# ---- 通用临时/日志 ----
+*.log
+*.tmp
+*.bak
+*.bak.*
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- EDA 工作缓存（大、且可由工具重生成）----
+hardware/docs/_work/
+hardware/docs/_archive/
+hardware/docs/_*.png
+
+# ---- LCEDA harness 生成物 ----
+lceda-harness/probes/
+lceda-harness/tmp/
+lceda-harness/viewer/shots/
+
+# ---- ANSYS / HFSS ----
+hardware/ansys/*.aedtresults/
+hardware/ansys/*.log
+hardware/ansys/*.lic
+hardware/ansys/*.lock
+hardware/ansys/*.stdout.txt
+hardware/ansys/*.aedt.lock
+hardware/ansys/*.auto
+hardware/ansys/.ansys/
+
+# ---- 本机路径/会话信息 ----
+hardware/docs/_work/_session.txt
+*.env
+*.secret
+
+# ---- 系统 ----
+$RECYCLE.BIN/
+System Volume Information/
