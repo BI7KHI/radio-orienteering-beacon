@@ -2,7 +2,7 @@
  "project": "ARDF-Beacon-HW",
  "version": "V1.0",
  "date": "2026-12-11",
- "source": "sch_Netlist.getNetlist(JLCEDA) after F-1..F-6 fixes",
+ "source": "sch_Netlist.getNetlist(JLCEDA) after F-1..F-7 fixes",
  "netCount": 109,
  "pinCount": 581,
  "singlePinNets": [],
@@ -389,7 +389,7 @@
    "count": 5,
    "pins": [
     "C3.2",
-    "D3.2",
+    "D3.1",
     "L20.2",
     "R1.1",
     "U2.3"
@@ -692,7 +692,7 @@
    "name": "USB_VBUS_DEV",
    "count": 3,
    "pins": [
-    "D3.1",
+    "D3.2",
     "USB1.A4B9",
     "USB1.B4A9"
    ]

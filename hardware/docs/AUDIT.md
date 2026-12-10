@@ -494,6 +494,7 @@ Q11（AO3407 P-MOS）：S=BAT_B+、D=12V、G=GATE_CTRL。
 | F-4 | **ENC_A 接 IO9（GPIO9 是 strapping BOOT 脚）**，编码器触点抖动拉低会在上电时进入 Joint Download Boot | 概率性"上电不启动" | 与 BOOT_KEY 交换：**BOOT_KEY→IO9、ENC_A→IO8**（IO8 为 "Any value" strapping，Espressif 参考设计亦把 BOOT 放 GPIO9） | BOOT_KEY=U3.23(IO9)、ENC_A=U3.22(IO8) |
 | F-5 | **U7 = TLV9061 由 +12V 供电**（手册绝对最大 5.5 V / 推荐 5.5 V） | 调制运放必烧 | 换 **TLV9301IDBVR**（40 V、SOT-23-5、立创 C2867945，GBW 1 MHz 足够 1 kHz 音频） | U7.5=+12V，器件属性为 C2867945 |
 | F-6 | **调制器驱动断链**：R11.2 接在 MOD_FB，U7 输出只回到自己的反馈节点；Q7 栅极 / BD139 基极（Q7_GATE）没有任何驱动 | A2A 调幅完全不工作（rfcalc §9-② 独立发现同一问题） | R11.2 改接 **Q7_GATE**；MOD_FB = R9.1/R10.1/C42.1/U7.IN−；P6 用 `tools/route_page.py` 全页重路由 | MOD_DRV(2)、MOD_FB(4)、Q7_GATE(4，含 R11.2) |
+| F-7 | **D3 B5819W 方向反接**（A 在 +5V、K 在 VBUS → 电流 +5V→VBUS 倒灌） | USB 供电倒灌/保护失效 | 镜像器件：A→VBUS、K→+5V | D3.1(K)=+5V、D3.2(A)=USB_VBUS_DEV |
 
 > F-6 修复中曾把 P6 的线组按"展平折线"误重建，造成 MOD_FB/GND 等网络短接（DRC `ONENETNAME`）。已用**快照 + 正确的逐页坐标系**（`_pins_p6.json`，只开 P6 页取几何）配合 `route_page.py` 重路由，并与修复前网表逐脚 diff，确认**只存在 4 处预期差异**（R11.2 及 U7 换件后的脚号重排）。
 
