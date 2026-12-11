@@ -164,8 +164,8 @@ I²C 地址 0x6B，上电后写入：
 | 3 | L6 1 µH → **ANR6045T1R0N** | ✅ 同上：L6.1=PA_DRAIN、L6.2=LPF1 |
 | 4 | F1 PTC → **1210L110/16WR（C720185）** | ✅ 已换（删+原位重放+重连）：F1.1=+12V_IN、F1.2=FUSED_12V |
 | 5 | RT1/RT2 NTC → **KNTC0603/10KJ3950（C20612968）** | ✅ 已换：RT1.1=GND/RT1.2=NTC_SENSE；RT2.1=GND/RT2.2=NTC_TS |
-| 6 | 换料后复验 | ✅ **109 网络 / 0 单脚网 / DRC 0 / 7 页 validate 0**；BOM 已重新导出（V1.2-draft） |
-| 7 | U5 TPS54331DR、Q8 IRF510PBF | ⏳ `replace()` 因**符号外框尺寸偏差 >5%** 被拒（`REPLACE_REJECTED`；U5 旧符号高 50 vs 新 80，Q8 宽 37 vs 35），`properties` 更新被 API 拒绝（Symbol/Footprint/Device 为内部维护字段）。下一轮用"删+原位重放+逐脚重连"处理（同封装同引脚，画图风险可控） |
+| 6 | 换料后复验 | ✅ **109 网络 / 0 单脚网**；DRC 0 条（截至第 6 项）；BOM 已重新导出 |
+| 7 | U5 TPS54331DRG4→**TPS54331DR（C9865）**、Q8 IRF510→**IRF510PBF（C727603）** | ✅ 同封装同引脚的二供料，改用**业务属性更新**（只改 Supplier/Manufacturer/MPN/Datasheet，不触碰内部 Symbol/Footprint/Device 绑定）：引脚网络不变；DRC 仅剩 1 条 `ATTRMATCHCODE` 警告（二供料与库器件编号不同，属预期，不影响 BOM/贴片） |
 | 8 | P1 充电链路（BQ25792 + CH224Q） | ⏳ 待重画（本轮已完成选型与手册核对） |
 
 ## 9. 下一步（按 `SCHEMATIC-STYLE.md` 执行）
@@ -181,3 +181,18 @@ I²C 地址 0x6B，上电后写入：
 - LCSC 库存/价格：`https://wmsc.lcsc.com/ftps/wm/product/detail?productCode=<C码>`（返回 stockNumber 与 productPriceList）
 - EDA 标准库查询：`lib_Device.search(<型号>)`、`lib_Device.getByLcscIds(<C码>)`
 - 新增手册：`assets/datasheet/{BQ25792,IP2365,CH224D,IRF510PBF,S9013}_datasheet.pdf`（含 SHA-256 清单）
+
+## 10. 换料完成度（2026-12-11 第 3 轮）
+
+| 物料 | 状态 | 备注 |
+|---|---|---|
+| U5 TPS54331DR（C9865） | ✅ BOM 已更新 | 同封装 SOIC-8，二供料属性更新 |
+| Q8 IRF510PBF（C727603） | ✅ BOM 已更新 | TO-220AB 同引脚 |
+| Q13 S9013（C239009） | ✅ 已换器件 | SOT-23 |
+| L2 YNR6045-220M（C341068） | ✅ 已换器件 | 22 µH / 1.8 A / 89 mΩ |
+| L6 ANR6045T1R0N（C7497118） | ✅ 已换器件 | 1 µH / Isat 10 A |
+| F1 1210L110/16WR（C720185） | ✅ 已换器件 | 1.1 A / 16 V |
+| RT1/RT2 KNTC0603/10KJ3950（C20612968） | ✅ 已换器件 | 10 kΩ B3950 |
+| 充电链路 BQ25792 + CH224Q | ⏳ 待落图 | 选型/手册/引脚表已就绪（§4） |
+
+> 换料后网表仍为 **109 网络 / 0 单脚网**；DRC 现有 1 条 `ATTRMATCHCODE` 警告（U5/Q8 二供料），其余 0。
