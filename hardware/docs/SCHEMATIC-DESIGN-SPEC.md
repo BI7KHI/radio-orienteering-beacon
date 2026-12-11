@@ -64,10 +64,10 @@
 
 ### 3.3 本页已知问题（详见 §14）
 
-- 🔴 **BQ77915 AVDD(pin2)/VTB(pin19) 直连 BAT_B+ 12.6 V（手册绝对最大 3.6 V）**——仍在待修；
-- 🔴 **PACK_NEG（Q10.S）未接 GND**，电池负端到系统地无通路；
+- ✅ **BQ77915 支持电路已按手册修正**：AVDD(2) 改为仅 C71 1 µF 到 VSS；VTB(19) 改作 TS 上拉基准（R46 10 k → VTB）；VDD(1) 经 R70 1 k + C72 1 µF（RVDD/CVDD）；LPWR(15) 悬空（NC）；CBO(21) 悬空（NC）；
+- ✅ **PACK_NEG（Q10.S）已接 GND**，电池负端回路打通；
 - ✅ **充电链路已重画**（2026-12-11）：IP2368（停售）→ **BQ25792 + CH224Q**，原 VBUSG/H 桥/LX 等缺陷随器件移除（见 `P1-REWORK-PLAN.md` §8 执行记录）；
-- 🟠 BQ77915 侧仍待修：SRP/SRN 反接、PRES 接 GND（HIBERNATE）；
+- ✅ BQ77915 侧已修：SRP(10)→BAT_B−（电池侧）、SRN(11)→SENSE（PACK 侧）；PRES(22) 经 R67 10 k 上拉到 BAT_B+（NORMAL 模式）；LD(14) 经 R68 470 k 到 PACK−；OCDP(17) 经 R69 100 k 到 VSS；
 - ✅ **IP2368（C5203723）停售**已解决：改用 BQ25792（C2862876，库存 5609）+ CH224Q（C46061833，库存 12018），见 `SELECTION-V2.md`。
 
 ## 4. 主控与时钟（P3/P4）
@@ -178,10 +178,10 @@ ANSYS Electronics Desktop 2025 R2 已打通（授权端口 1055 在 Windows 保�
 
 | 编号 | 级别 | 问题 | 建议动作 |
 |---|---|---|---|
-| R-01 | 🔴 严重 | BQ77915 AVDD/VTB 接 12.6 V（绝对最大 3.6 V） | 串 100 Ω + 3.3 V 齐纳/稳压，或由 +3V3 供电（注意 CBI/CBO 逻辑） |
-| R-02 | 🔴 严重 | PACK_NEG（Q10.S）未接 GND | 补 GND 连接（电池负端回路） |
+| R-01 | ✅ 已修 | BQ77915 AVDD/VTB 接 12.6 V | 本轮改为 AVDD 仅电容、VTB 作 TS 基准、VDD 加 RVDD/CVDD |
+| R-02 | ✅ 已修 | PACK_NEG（Q10.S）未接 GND | 本轮 Q10.S 接 GND |
 | R-03 | 🟠 高 | TONE_1K 双驱动（MCP4725.VOUT + U3.TXD0） | 串 10 kΩ 或去掉 TXD0 连接；固件置 GPIO21 高阻 |
-| R-04 | ✅ 部分修复 | 充电部分已重画（BQ25792+CH224Q）；BQ77915 的 SRP/SRN、PRES 仍待修 | 按 BQ77915 手册修 SRP/SRN 与 PRES/RHIB |
+| R-04 | ✅ 已修复 | IP2368 充电链已换 BQ25792+CH224Q；BQ77915 SRP/SRN/PRES/LD/OCDP 已按手册修正 | — |
 | R-05 | 🟠 高 | 144 MHz A2A 调制裕量不足（需 13.2–14.5 V > 12 V） | 提高 +PA144 供电至 ~15 V 或降低增益 R9/R10 |
 | R-06 | 🟠 高 | 144 MHz 载波 ERP 0.204 W < 0.25 W | 载波 ≥0.31 W + 滤波 ≤0.5 dB + 短馈线 |
 | R-07 | 🟠 高 | 3.5 MHz 功率控制缺 PWM/DAC 注入（只有固定 12.56 V） | 在 FB_35 加注入 RC + MCU PWM（或数字电位器） |

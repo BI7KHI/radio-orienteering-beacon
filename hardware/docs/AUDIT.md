@@ -494,7 +494,8 @@ Q11（AO3407 P-MOS）：S=BAT_B+、D=12V、G=GATE_CTRL。
 | F-4 | **ENC_A 接 IO9（GPIO9 是 strapping BOOT 脚）**，编码器触点抖动拉低会在上电时进入 Joint Download Boot | 概率性"上电不启动" | 与 BOOT_KEY 交换：**BOOT_KEY→IO9、ENC_A→IO8**（IO8 为 "Any value" strapping，Espressif 参考设计亦把 BOOT 放 GPIO9） | BOOT_KEY=U3.23(IO9)、ENC_A=U3.22(IO8) |
 | F-5 | **U7 = TLV9061 由 +12V 供电**（手册绝对最大 5.5 V / 推荐 5.5 V） | 调制运放必烧 | 换 **TLV9301IDBVR**（40 V、SOT-23-5、立创 C2867945，GBW 1 MHz 足够 1 kHz 音频） | U7.5=+12V，器件属性为 C2867945 |
 | F-6 | **调制器驱动断链**：R11.2 接在 MOD_FB，U7 输出只回到自己的反馈节点；Q7 栅极 / BD139 基极（Q7_GATE）没有任何驱动 | A2A 调幅完全不工作（rfcalc §9-② 独立发现同一问题） | R11.2 改接 **Q7_GATE**；MOD_FB = R9.1/R10.1/C42.1/U7.IN−；P6 用 `tools/route_page.py` 全页重路由 | MOD_DRV(2)、MOD_FB(4)、Q7_GATE(4，含 R11.2) |
-| F-7 | **D3 B5819W 方向反接**（A 在 +5V、K 在 VBUS → 电流 +5V→VBUS 倒灌） | USB 供电倒灌/保护失效 | 镜像器件：A→VBUS、K→+5V | D3.1(K)=+5V、D3.2(A)=USB_VBUS_DEV |
+| F-7 | **D3 B5819W 方向反接**（A 在 +5V、K 在 VBUS → 电流 +5V→VBUS 倒灌） | USB 供电倒灌/保护失效 | 镜像器件：A→VBUS、K→+5V | D3.1(K)=+5V、D3.2(A)=USB_VBUS_DEV |
+
 
 > F-6 修复中曾把 P6 的线组按"展平折线"误重建，造成 MOD_FB/GND 等网络短接（DRC `ONENETNAME`）。已用**快照 + 正确的逐页坐标系**（`_pins_p6.json`，只开 P6 页取几何）配合 `route_page.py` 重路由，并与修复前网表逐脚 diff，确认**只存在 4 处预期差异**（R11.2 及 U7 换件后的脚号重排）。
 
@@ -530,3 +531,43 @@ Q11（AO3407 P-MOS）：S=BAT_B+、D=12V、G=GATE_CTRL。
 | `hardware/docs/ANTENNA-SELECTION.md` | 拉杆天线淘宝选型、安装建议、调谐程序 |
 | `hardware/bom/BOM-COSTED.csv` / `hardware/bom/BUDGET.md` | 逐料号核价与单板/小批量预算 |
 | `hardware/docs/SCHEMATIC-DESIGN-SPEC.md` | 原理图设计说明书（总） |
+
+---
+
+## 第 11 轮：P1 充电链路重画 + BQ77915 支持电路修正（2026-12-11）
+
+### 11.1 充电链路（IP2368 → BQ25792 + CH224Q）
+
+| 动作 | 说明 |
+|---|---|
+| 拆除 | U11 IP2368、L1 10 µH、C50、R48、R49–R52（8 件 + 30 段旧线）；J10 D+/D− 标 No-Connect |
+| 新增 | BQ25792（U11，C2862876）、CH224Q（U13，C46061833）、L1 1.5 µH（C2849532）、R53 10 mΩ、R54 24 k、R55 100 k、R56 47 k、R57 10 k、R58 100 Ω、R59 10.5 k、C55–C70 |
+| 关键默认 | PROG=R59 **10.5 kΩ → POR 3S/12.6 V/1 A**（BQ25792 手册表 9-1/9-2，无需固件即可充电） |
+| 结果 | 114 网络（后续 BQ 修正后 **119**）/ 0 单脚网；7 页 validate 0；DRC 仅 1 条 ATTRMATCHCODE 警告 |
+
+### 11.2 BQ77915 支持电路（按 SLUSCU0L 手册逐项）
+
+| 引脚 | 原问题 | 修正 | 复核 |
+|---|---|---|---|
+| VDD(1) | 直连 BAT_B+ | 加 R70 1 k（RVDD）+ C72 1 µF（CVDD） | VDD_C = U10.1/R70.2/C72.1 |
+| AVDD(2) | 直连 12.6 V（绝对最大 3.6 V） | 仅 C71 1 µF 到 VSS | AVDD_C = U10.2/C71.1 |
+| VTB(19) | 直连 12.6 V（最大 3.6 V） | 改作 TS 上拉基准：R46 10 k 由 BAT_B+ 改接 VTB | VTB_C = U10.19/R46.2 |
+| PRES(22) | 接 GND → HIBERNATE | R67 10 k 上拉到 BAT_B+（NORMAL） | PRES_C = U10.22/R67.2 |
+| SRP(10)/SRN(11) | 反接 | SRP→BAT_B−（电池侧）、SRN→SENSE（PACK 侧） | BAT_B− 含 U10.10/R43.2；SENSE 含 U10.11/Q9.2/R43.1 |
+| LD(14) | 直连 PACK− | R68 470 k 到 GND（PACK−） | LD_C = U10.14/R68.1 |
+| OCDP(17) | 直接接地 | R69 100 k 到 GND（ROCD） | OCDP_C = U10.17/R69.1 |
+| LPWR(15) | 接 GND | 单器件应悬空 → No-Connect | DRC CHECKFLOATPIN 清零 |
+| CBO(21) | 悬空 | 单器件应悬空 → No-Connect | 同上 |
+| PACK_NEG | Q10.2 未接地 | Q10.2 → GND（电池负端回路） | GND 增至 169 脚 |
+
+> 过程中曾把 6 个支持器件排布过密（0603 符号引脚间距 40，器件间距 40 导致引脚重叠短路），已删掉重放为 **x=210 单列、y 间距 60** 的布局并重连。
+
+### 11.3 本轮验收
+
+| 项 | 结果 |
+|---|---|
+| 网络 | **119 个 / 0 单脚网** |
+| DRC | **1 条警告**（ATTRMATCHCODE，9 个新/替换器件与库编号差异） |
+| 7 页 validate | **0 error** |
+| BOM | 94 行 / **203 位号** |
+| 渲染 | `P1_BMS-render-new2.png`（新充电块 + BQ77915 修正可见） |
