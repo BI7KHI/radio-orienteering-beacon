@@ -146,8 +146,8 @@ CLK_144 → 预滤(L13–L16/C30–C32) → 2SC3357 A 类驱动(Q3) → 二功�
 
 ## 11. BOM 与预算
 
-- BOM：`hardware/bom/ARDF-Beacon-HW_BOM.csv`（84 行 / **179 位号**，缺 LCSC 0，缺封装 0）。
-- 核价：`hardware/bom/BOM-COSTED.csv` + `hardware/bom/BUDGET.md`：72/84 行取到立创实时价，**电子料 ¥132.52/板**；单板总成本（5 片打样摊薄 + 10 % 备用金）**≈¥760**；10 片 ≈¥720/板（BUDGET V1.1，含 U7 → TLV9301）。
+- BOM：`hardware/bom/ARDF-Beacon-HW_BOM.csv`（97 行 / **209 位号**，缺 LCSC 0，缺封装 0）。
+- 核价：`hardware/bom/BOM-COSTED.csv` + `hardware/bom/BUDGET.md`：93/97 行取到立创实时价，**电子料 ¥134.01/板**；单板总成本（5 片打样摊薄 + 10 % 备用金）**≈¥772**；10 片 ≈¥728/板（BUDGET V1.1，含 U7 → TLV9301）。
 - 采购风险（已处理）：IP2368→BQ25792+CH224Q；IRF510→**IRF510PBF（C727603）**；S8050→**S9013（C239009）**；SWPA6045 22 µH/1 µH→**YNR6045-220M（C341068）/ANR6045T1R0N（C7497118）**；TPS54331DRG4→**TPS54331DR（C9865）**；PTC→**1210L110/16WR（C720185）**；NTC→**KNTC0603/10KJ3950（C20612968）**。
 
 ## 12. 仿真验证（详见 `hardware/docs/ANSYS-SIM.md`）
