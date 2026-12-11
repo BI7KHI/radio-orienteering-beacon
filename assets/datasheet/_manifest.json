@@ -196,5 +196,50 @@
     "pdf_title": "TLV930x 40-V, 1-MHz, RRO Operational Amplifiers for Cost-Sensitive Systems datasheet (Rev. D)",
     "sha256": "5c041cedbc0d10af",
     "head": "TLV930x 40-V, 1-MHz, RRO Operational Amplifiers for Cost-Sensitive Systems 1 Features • Low offset voltage: ±0.5 mV • Low offset voltage drift: ±2 µV/°C • Low n"
+  },
+  "IP2365_datasheet": {
+    "file": "IP2365_datasheet.pdf",
+    "url": "https://datasheet.lcsc.com/datasheet/pdf/5a688a65bf8752d9da0d1eafb7d9f011.pdf?productCode=C2763591",
+    "bytes": 1617038,
+    "pages": 20,
+    "pdf_title": "3A充电2.4A放电高集成度移动电源SOC",
+    "sha256": "d715942ff28e2d1e",
+    "head": "IP2365  V1.14          www.injoinic.com               1 / 20                    Copyright © 2021, Injoinic Corp.               1~4 串锂电池/锂离子电池降压充电IC  1 特性    内置功率 功率MOS    工作输入电压范"
+  },
+  "BQ25792_datasheet": {
+    "file": "BQ25792_datasheet.pdf",
+    "url": "https://datasheet.lcsc.com/datasheet/pdf/a17d59ca5f17f1eaf73a05474fc586d8.pdf?productCode=C2862876",
+    "bytes": 4001759,
+    "pages": 145,
+    "pdf_title": "带双输入选择器和 USB PD 3.0 OTG 输出的 BQ25792 I2C 控制、1-4 节、5A 降压/升压电池充电器 datasheet (Rev. C)",
+    "sha256": "a5923a928f374940",
+    "head": "带双输入选择器和 USB PD 3.0 OTG 输出的 BQ25792 I2C 控制、1-4 节、5A 降压/ 升压电池充电器 1 特性 • 高功率密度、高集成降压/升压充电器，用于 1-4 节 电池，支持任何 USB PD 3.0 概要文件 – 集成四个开关 MOSFET、BATFET – 集成输入和充电电流检测 • 高效 – 750kHz 或 1.5MH"
+  },
+  "CH224D_datasheet": {
+    "file": "CH224D_datasheet.pdf",
+    "url": "https://datasheet.lcsc.com/datasheet/pdf/4f12eebccb4eda2c0038806df0155265.pdf?productCode=C3975094",
+    "bytes": 353846,
+    "pages": 16,
+    "pdf_title": "CH224DS1 V2.1",
+    "sha256": "df4f8a9f305df715",
+    "head": "CH224 手册1                                                                             https://wch.cn  V2.1                                            1                             "
+  },
+  "IRF510PBF_datasheet": {
+    "file": "IRF510PBF_datasheet.pdf",
+    "url": "https://datasheet.lcsc.com/datasheet/pdf/c7e1f6326c433169c31f882badbeba38.pdf?productCode=C727603",
+    "bytes": 286040,
+    "pages": 8,
+    "pdf_title": "",
+    "sha256": "3db5276a09524c82",
+    "head": "IRF510, SiHF510 www.vishay.com Vishay Siliconix   S15-2693-Rev. C, 16-Nov-15 1 Document Number: 91015 For technical questions, contact: hvm@vishay.com THIS DOCUMENT IS SUBJECT TO C"
+  },
+  "S9013_datasheet": {
+    "file": "S9013_datasheet.pdf",
+    "url": "https://datasheet.lcsc.com/datasheet/pdf/792bee70504830d47e81b22d5ffe09f4.pdf?productCode=C239009",
+    "bytes": 991197,
+    "pages": 2,
+    "pdf_title": "",
+    "sha256": "8ae84896e0e512a2",
+    "head": "TRANSISTOR(NPN)   FEATURES  z  Complementary to S9012  z  Excellent hFE linearity    MARKING: J3  MAXIMUM RATINGS (TA=25℃ unless otherwise noted)   Symbol        Parameter  Value  "
   }
 }
