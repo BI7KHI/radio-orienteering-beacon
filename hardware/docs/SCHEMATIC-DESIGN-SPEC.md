@@ -25,7 +25,7 @@
 
 | 页 | 文件 | 内容 | 关键器件 |
 |---|---|---|---|
-| P1 | `P1_BMS.esch2` | 电池保护 + PD 充电 + 电源开关 | BQ7791500PWR（U10）、IP2368（U11）、Q9/Q10/Q11、J9 电池、J10 USB-C |
+| P1 | `P1_BMS.esch2` | 电池保护 + PD 充电 + 电源开关 | BQ7791500PWR（U10）、**BQ25792（U11）**、**CH224Q（U13）**、Q9/Q10/Q11、J9 电池、J10 USB-C |
 | P2 | `P2_Power.esch2` | 12 V 保护、5 V/3.3 V 变换 | F1 PTC、Q1 AO3401A、TPS562201（U1）、AMS1117-3.3（U2） |
 | P3 | `P3_MCU.esch2` | 主控、时钟、USB、OLED/编码器/蜂鸣器、电池/NTC 采样、MCP4725 DAC | ESP32-C3-MINI-1-N4X（U3）、Si5351A（U4）、Y1/Y2、MCP4725（U12） |
 | P4 | `P4_Synth.esch2` | 频综输出、板间连接 | Si5351A 输出 J3/J4、I²C 上拉 |
@@ -40,7 +40,7 @@
 ```
 3S 18650 (9.0–12.6 V) ─ J9 ─ BQ77915 保护(Q9/Q10) ─ BAT_B+
    │
-   ├─ IP2368 PD 充电（J10 USB-C，PD3.0，支持 5 V→12.6 V 升压充电）
+   ├─ CH224Q PD 受电（J10 USB-C，请求 12 V）+ BQ25792 升降压充电（5–20 V 输入 → 3S 12.6 V）
    │
    └─ Q11（高边开关, GATE_CTRL/SW3）→ +12V_IN → F1 1.1 A PTC → FUSED_12V
                 → D1 SMBJ15A 钳位 + D2 BZT52C10S 栅极钳位
@@ -60,20 +60,21 @@
 | PA 电源 | `Vout = 0.8 × (1 + R14/R15)` = 0.8×(1+100k/6.8k) | **12.56 V** | TPS54331 DS |
 | 电池采样 | `Vadc = Vbat × R22/(R21+R22)` = 12.6×30k/130k | **2.91 V**（ADC 11 dB 量程 ~3.1 V，余量 6 %） | ESP32-C3 DS |
 | NTC 采样 | 10 kΩ B3950 + 10 kΩ 上拉 | 0/25/45 °C → 2.41/1.65/1.09 V | — |
-| 充电 | IP2368 3S 配置：R49 9.1 k（BAT_NUM）、R50 10 k（VSET）、R52 7.5 k（ISET） | 12.6 V / 2–3 A 档 | IP2368 DS |
+| 充电 | **BQ25792**：PROG 电阻 R59 = 10.5 kΩ → POR 默认 **3S / VREG 12.6 V / ICHG 1 A**（上下电即充，不依赖固件）；ILIM_HIZ 分压 → 输入 3 A；I²C 0x6B 可改写 ICHG/状态 | 12.6 V，默认 1 A（可软件提到 2 A） | BQ25792 表 9-1/9-2 |
 
 ### 3.3 本页已知问题（详见 §14）
 
-- 🔴 **BQ77915 AVDD(pin2)/VTB(pin19) 直连 BAT_B+ 12.6 V（手册绝对最大 3.6 V）**；
+- 🔴 **BQ77915 AVDD(pin2)/VTB(pin19) 直连 BAT_B+ 12.6 V（手册绝对最大 3.6 V）**——仍在待修；
 - 🔴 **PACK_NEG（Q10.S）未接 GND**，电池负端到系统地无通路；
-- 🟠 SRP/SRN 反接、PRES 接 GND（HIBERNATE）、IP2368 VBUSG 短 VBUS、H 桥驱动脚悬空缺 4×NMOS、LX(28) 误接电感节点；
-- 🟠 **IP2368（C5203723）已停售**（立创），须在 Layout 前选定替代（如 SW3518S/SC8815 方案需重画 P1）。
+- ✅ **充电链路已重画**（2026-12-11）：IP2368（停售）→ **BQ25792 + CH224Q**，原 VBUSG/H 桥/LX 等缺陷随器件移除（见 `P1-REWORK-PLAN.md` §8 执行记录）；
+- 🟠 BQ77915 侧仍待修：SRP/SRN 反接、PRES 接 GND（HIBERNATE）；
+- ✅ **IP2368（C5203723）停售**已解决：改用 BQ25792（C2862876，库存 5609）+ CH224Q（C46061833，库存 12018），见 `SELECTION-V2.md`。
 
 ## 4. 主控与时钟（P3/P4）
 
 - **U3 ESP32-C3-MINI-1-N4X**（4 MB Flash，−40…85 °C，13.2×16.6 mm）：BLE 配置、周期调度、ADC、I²C、USB-Serial-JTAG 烧录。
 - **U4 Si5351A**（MSOP-10，I²C **0x60**）：CLK0 3.510–3.600 MHz（3.5 MHz 链路），CLK1 144.500–144.900 MHz（144 MHz 链路）；25 MHz 晶振 Y1（+20 ppm），32.768 kHz Y2 供 RTC。
-- I²C 总线：Si5351A(0x60) + **MCP4725(0x61，A0=+3V3)** + SSD1306 OLED(0x3C) + IP2368 状态寄存器 + J2 扩展；4.7 kΩ 上拉。
+- I²C 总线：Si5351A(0x60) + **MCP4725(0x61，A0=+3V3)** + SSD1306 OLED(0x3C) + **BQ25792(0x6B)** + J2 扩展；4.7 kΩ 上拉。
 - **GPIO 分配、strapping 约束、ADC 通道**:详见 `hardware/docs/GPIO-MAP.md`，要点：
   - ADC1：VBATT=IO0、VSWR_FWD=IO1、VSWR_REV=IO2、NTC=IO3；
   - **BOOT_KEY 必须放 GPIO9**（strapping，本轮已从 IO8 换到 IO9），ENC_A 移至 IO8；
@@ -147,7 +148,7 @@ CLK_144 → 预滤(L13–L16/C30–C32) → 2SC3357 A 类驱动(Q3) → 二功�
 
 - BOM：`hardware/bom/ARDF-Beacon-HW_BOM.csv`（84 行 / **179 位号**，缺 LCSC 0，缺封装 0）。
 - 核价：`hardware/bom/BOM-COSTED.csv` + `hardware/bom/BUDGET.md`：72/84 行取到立创实时价，**电子料 ¥132.52/板**；单板总成本（5 片打样摊薄 + 10 % 备用金）**≈¥760**；10 片 ≈¥720/板（BUDGET V1.1，含 U7 → TLV9301）。
-- 采购风险：**IP2368 停售**、IRF510 无现货（用 IRF510PBF）、S8050 停售、SWPA6045 22 µH/1 µH 停售；5 个 `C99…` 为 EDA 内部编号，下单前需映射到实际立创编号。
+- 采购风险（已处理）：IP2368→BQ25792+CH224Q；IRF510→**IRF510PBF（C727603）**；S8050→**S9013（C239009）**；SWPA6045 22 µH/1 µH→**YNR6045-220M（C341068）/ANR6045T1R0N（C7497118）**；TPS54331DRG4→**TPS54331DR（C9865）**；PTC→**1210L110/16WR（C720185）**；NTC→**KNTC0603/10KJ3950（C20612968）**。
 
 ## 12. 仿真验证（详见 `hardware/docs/ANSYS-SIM.md`）
 
@@ -180,13 +181,13 @@ ANSYS Electronics Desktop 2025 R2 已打通（授权端口 1055 在 Windows 保�
 | R-01 | 🔴 严重 | BQ77915 AVDD/VTB 接 12.6 V（绝对最大 3.6 V） | 串 100 Ω + 3.3 V 齐纳/稳压，或由 +3V3 供电（注意 CBI/CBO 逻辑） |
 | R-02 | 🔴 严重 | PACK_NEG（Q10.S）未接 GND | 补 GND 连接（电池负端回路） |
 | R-03 | 🟠 高 | TONE_1K 双驱动（MCP4725.VOUT + U3.TXD0） | 串 10 kΩ 或去掉 TXD0 连接；固件置 GPIO21 高阻 |
-| R-04 | 🟠 高 | SRP/SRN 反接、PRES→GND、IP2368 VBUSG 短 VBUS、H 桥驱动悬空缺 4×NMOS、LX(28) 误接 | 按 IP2368/BQ77915 手册重画 P1 相应网络 |
+| R-04 | ✅ 部分修复 | 充电部分已重画（BQ25792+CH224Q）；BQ77915 的 SRP/SRN、PRES 仍待修 | 按 BQ77915 手册修 SRP/SRN 与 PRES/RHIB |
 | R-05 | 🟠 高 | 144 MHz A2A 调制裕量不足（需 13.2–14.5 V > 12 V） | 提高 +PA144 供电至 ~15 V 或降低增益 R9/R10 |
 | R-06 | 🟠 高 | 144 MHz 载波 ERP 0.204 W < 0.25 W | 载波 ≥0.31 W + 滤波 ≤0.5 dB + 短馈线 |
 | R-07 | 🟠 高 | 3.5 MHz 功率控制缺 PWM/DAC 注入（只有固定 12.56 V） | 在 FB_35 加注入 RC + MCU PWM（或数字电位器） |
 | R-08 | 🟠 高 | 2×2SC3357 PEP 峰值电流超 Ic,max 1.9–4.9× | 台架验证或加第三只并联 |
 | R-09 | ✅ 已修 | D3 B5819W 阴阳极反接（+5V→USB 导通） | 本轮 F-7：镜像后 A→VBUS、K→+5V |
-| R-10 | 🟡 中 | IP2368 停售、IRF510/S8050/部分电感停售 | 选定替代料并重画/改 BOM |
+| R-10 | ✅ 已解决 | IP2368/IRF510/S8050/部分电感停售 | 替代料已选定并落 BOM（见 §11 与 `SELECTION-V2.md`） |
 | R-11 | 🟡 中 | EN 直接接 +3V3（无 RC） | 加 10 kΩ + 1 µF |
 | R-12 | 🟡 中 | ADC 极端驻波时超 3.1 V 推荐量程（未超绝对最大） | 固件按 3.1 V 饱和；或加钳位 |
 | R-13 | 🟡 中 | 3.5 MHz LPF 电容 C13/C28 为 X7R | 改 C0G，指定电感 Q≥100 |
