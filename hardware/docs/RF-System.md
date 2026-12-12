@@ -2,14 +2,14 @@
 
 > 依据：`assets/documents/_rules_text.txt`（IARU R1 PART-B 全文提取，2025-01-01 生效）
 > 与 `assets/documents/Hardware-Solution.md`（选型与计算书）
-> 对应原理图：P4_Synth / P5_PA_3V5 / P7_Antenna（**P6_PA_144 已于 2026-12-12 删除**）
+> 对应原理图：P4_Synth / P5_PA_3V5 / P6_Antenna（**P6_PA_144 已于 2026-12-12 删除**）
 > 版本：**V2.0 单波段**　日期：2026-12-12
 
 ## 0. 版本说明（相对 V1.0 的简化）
 
 - **删除 144 MHz 发射机整页**（P6_PA_144：预滤、2SC3357 驱动/末级、BD139 调幅、TLV9061 环路、7 阶 LPF）；
 - **删除** P4 的 144 MHz 输出连接器 J3（Si5351 CLK1 改为 NC，引脚 9 悬空）；
-- **删除** P7 的 144 MHz 天线口 J8、ESD 管 D8、反向取样电阻 R65；
+- **删除** P6 的天线口 J8、ESD 管 D8、反向取样电阻 R65；
 - **删除** P3 的 A2A 音源 MCP4725（U12）及 TONE_1K 链路（3.5 MHz A1A 无需调制）；
 - 保留：Si5351 CLK0 → 3.5 MHz PA → LPF → 天线；单波段 VSWR 检测（FWD/REV）完整保留；
 - 结果：**6 页原理图 / 98 网络 / 0 单脚网**，BOM 由 209 位号降至 **161 位号**。
@@ -43,7 +43,7 @@
                  ANT_3V5 ─R66─→ TX_REV ─→ D5(BAT54S) ─→ RC ─→ U9 ─→ ADC_VSWR_REV → IO2
 ```
 
-> 说明：V2.1 起 **J5 已删除**，P5 PA 输出网络 `ANT_3V5` 直接与 P7 的 J7 BNC 同名合并（单板直连，无需同轴线）；FWD 取 PA 输出（R64），REV 取天线口（R66）。
+> 说明：V2.1 起 **J5 已删除**，P5 PA 输出网络 `ANT_3V5` 直接与 P6 的 J7 BNC 同名合并（单板直连，无需同轴线）；FWD 取 PA 输出（R64），REV 取天线口（R66）。
 
 ## 3. 3.5 MHz 发射链路（P5_PA_3V5）
 
@@ -59,7 +59,7 @@
 
 **核算**：`Ropt = Vdd²/(2P) = 12²/(2×4) = 18 Ω`；12 V/4 W 时漏极电流约 0.6 A；LPF fc ≈ 4.5 MHz，二次/三次谐波抑制 >40 dB。
 
-## 4. 单波段 VSWR 检测（P7_Antenna）
+## 4. 单波段 VSWR 检测（P6_Antenna）
 
 采用**直接取样 + 检波**（不依赖定向耦合器器件）：
 
@@ -89,4 +89,4 @@ REV: ANT_3V5 (3.5 天线口) ─R66(1k)─→ TX_REV → D5(BAT54S) → REV_DET 
 2. **功率标定**：3.5 MHz 用功率计标定 Vdd–Pout 曲线（6–12 V，1–5 W）；
 3. **VSWR 分辨率**：直接取样的方向性有限，需实测 FWD/REV 分离度，必要时改做定向耦合器；
 4. ~~TPS54331 FB 注入~~（R-07 已实现）：GPIO21 PWM → R77/C73 → D9 → R79 → FB_35，Layout 时 RC 靠近 FB 引脚；
-5. 删除 144 后，P4 的 CLK1、P7 的 J8/D8/R65、P3 的 U12 均已 NC/删除，Layout 时对应区域可留空。
+5. 删除 144 后，P4 的 CLK1、P6 的 J8/D8/R65、P3 的 U12 均已 NC/删除，Layout 时对应区域可留空。

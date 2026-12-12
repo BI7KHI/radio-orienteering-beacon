@@ -28,7 +28,7 @@
 | 项目 | V1（双波段） | V2（单波段） |
 |---|---|---|
 | 原理图页数 | 7 页 | **6 页**（删除 `P6_PA_144`） |
-| 3.5 MHz 链路 | P4 → P5 → P7 | **保留**（P4 → P5 → P7） |
+| 3.5 MHz 链路 | P4 → P5 → P6 | **保留**（P4 → P5 → P6） |
 | 144 MHz 链路 | P4 CLK1 → J3 → P6（2SC3357×3 + BD139 调幅）→ J6 | **整页删除**；CLK1 置 NC |
 | A2A 调幅 | MCP4725 DAC + TLV9061 环路（P3/P6） | **删除**（A1A 无需调制） |
 | 天线口 | J7 BNC（3.5）+ J8 SMA（144）；PA 输出经 J5 转接 | **仅 J7 BNC**；J5/J8/D8/R65 删除，PA 输出 ANT_3V5 直连 J7 |
@@ -62,4 +62,4 @@
 - BOM：**80 行 / 170 位号**（原 97 行 / 209 位号）
 - 电子料：**¥98.48/板**；单板 ¥719.50；10 片 ¥680.09/板
 - 电池保护 FET：**DMN3051L-7（C155348，30 V / Vgs ±20 V / 5.8 A / 38 mΩ）**，AO3400A 已因 Vgs ±12 V 裕量不足被替换
-- 渲染检查图：`hardware/docs/P4_Synth-render-simplified.png`、`P7_Antenna-render-simplified.png`、`P3_MCU-render-simplified.png`
+- 渲染检查图：`hardware/docs/P4_Synth-render-simplified.png`、`P6_Antenna-render-layoutR1.png`、`P3_MCU-render-simplified.png`

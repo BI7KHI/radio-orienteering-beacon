@@ -6,7 +6,7 @@
 > 工具：Ansys Electronics Desktop 2025 R2（`D:\Program Files\ANSYS Inc\v252\AnsysEM\ansysedt.exe`），
 > 批处理脚本：`ansysedt.exe -ng -runscriptandexit <script.py>`，脚本引擎 IronPython 2.7.4
 > 工程文件：`hardware/ansys/whip35.aedt`（3.5 MHz 加感鞭状天线）、`hardware/ansys/dip144.aedt`（144 MHz 半波偶极）
-> 对应原理图：P7_Antenna / P5_PA_3V5 / P6_PA_144；设计依据：`hardware/docs/RF-System.md`、`assets/documents/Hardware-Solution.md` §6.1/§6.2
+> 对应原理图：P6_Antenna / P5_PA_3V5 / P6_PA_144；设计依据：`hardware/docs/RF-System.md`、`assets/documents/Hardware-Solution.md` §6.1/§6.2
 
 ---
 
@@ -331,7 +331,7 @@ L_base = Xc/ω = 748 / (2π×3.55e6) = 33.55 µH    （文档值 33.54 µH，一
 
 ## 7. 结论：原理图的馈电假设是否被验证？
 
-| 假设（来自 RF-System.md / P7_Antenna） | 本次验证结果 |
+| 假设（来自 RF-System.md / P6_Antenna） | 本次验证结果 |
 |---|---|
 | 3.5 MHz：PA 输出 50 Ω，经 1:4 un-un 匹配到 8 m 加感鞭 | **设计计算层面成立**（R_total 10.3 Ω → 1:4 变换后 VSWR ≈ 1.2）；但 **HFSS 未验证**（端口失效）。另外发现：线圈位置 1.3 m 时抽头应为 38–40 µH 而非 33.5 µH |
 | 3.5 MHz：8 m 垂直极化、效率 ~34 %、4 W→ERP 1.38 W | 与文档一致（解析）；**HFSS 的效率/增益未取得** |

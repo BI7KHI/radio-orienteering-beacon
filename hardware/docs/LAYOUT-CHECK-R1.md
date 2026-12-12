@@ -1,6 +1,6 @@
 # 手工排布 R1 — 网表与电气连接检查报告
 
-> 日期：2026-12-12　对象：P1–P6（P1_BMS / P2_Power / P3_MCU / P4_Synth / P5_PA_3V5 / P7_Antenna）
+> 日期：2026-12-12　对象：P1–P6（P1_BMS / P2_Power / P3_MCU / P4_Synth / P5_PA_3V5 / P6_Antenna）
 > 方法：逐脚网表 diff（排布前基线 `_nets_q9q10.json`）+ LCEDA DRC + `format validate` + 器件重叠 + 引脚/线端间距审计
 > 结论：**修复 4 类电气/命名问题；最终 102 网络 / 0 单脚网 / DRC 仅 1 条预期 `ATTRMATCHCODE` / 6 页 validate 0**。
 
@@ -67,6 +67,6 @@ NC（No-Connect）集合**完全一致**（无新增/丢失）；`(none)` 仅包
 
 ## 7. 下一步建议
 
-- P4/P7 未在本轮手工改动，保持原样；
+- P4/P6 未在本轮手工改动，保持原样；
 - 若尺寸允许，建议统一图幅（全 A4 或全 A3），再出 PDF；
 - 布局冻结后做一次"网表 → PCB"导入预检（封装匹配、网络类、DRC 规则），然后进入 PCB 布局。
