@@ -36,7 +36,7 @@ def main():
         print(json.dumps(call(["session", "list"]), ensure_ascii=False))
     elif cmd == "run":
         res = call(["invoke", "--session", sys.argv[2], "--code-file", sys.argv[3],
-                    "--ext-uuid", "eda"], timeout=900)
+                    "--ext-uuid", "eda", "--timeout", "240000"], timeout=300)
         print(json.dumps(res, ensure_ascii=False))
     elif cmd == "close":
         print(json.dumps(call(["session", "close", "--session", sys.argv[2], "--destroy"]),
