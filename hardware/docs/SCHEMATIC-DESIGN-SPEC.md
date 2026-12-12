@@ -282,6 +282,7 @@ USB-C PD (12 V) ──CH224Q──> BQ25792 ──SYS──> Q11/SW3 ──> F1 
 | 文件 | 说明 |
 |---|---|
 | `hardware/eda/ARDF-Beacon-HW/` | EDA 工程（6 页原理图，空 PCB） |
+| `hardware/docs/ARDF-Beacon-HW_SCH-v1.0.pdf` | 6 页原理图 PDF（标题栏 Version=V1.0） |
 | `hardware/bom/ARDF-Beacon-HW_BOM.csv/.xlsx` | 工程导出的原始 BOM（74 行 / 171 位号） |
 | `hardware/bom/BOM-COSTED.csv` | 逐行核价表 |
 | `hardware/bom/BOM.md` | 分类汇总、成本驱动、替换表 |

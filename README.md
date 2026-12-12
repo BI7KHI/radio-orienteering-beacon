@@ -57,6 +57,7 @@
 | 内容 | 位置 |
 |---|---|
 | 原理图设计说明书（v1.0） | [`hardware/docs/SCHEMATIC-DESIGN-SPEC.md`](hardware/docs/SCHEMATIC-DESIGN-SPEC.md) |
+| 6 页原理图 PDF | [`hardware/docs/ARDF-Beacon-HW_SCH-v1.0.pdf`](hardware/docs/ARDF-Beacon-HW_SCH-v1.0.pdf) |
 | 审计与修复记录（含手册依据） | [`hardware/docs/AUDIT-v1.0.md`](hardware/docs/AUDIT-v1.0.md) |
 | 射频系统方案 | [`hardware/docs/RF-System.md`](hardware/docs/RF-System.md) |
 | 可复算计算书 | [`hardware/docs/RF-CALC.md`](hardware/docs/RF-CALC.md) + [`hardware/tools/lpf_calc.py`](hardware/tools/lpf_calc.py) |
