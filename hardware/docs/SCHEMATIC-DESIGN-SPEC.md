@@ -26,7 +26,7 @@
 | 页 | 文件 | 内容 | 关键器件 |
 |---|---|---|---|
 | P1 | `P1_BMS.esch2` | 电池保护 + PD 充电 + 电源开关 | BQ7791500PWR（U10）、**BQ25792（U11）**、**CH224Q（U13）**、Q9/Q10/Q11、J9 电池、J10 USB-C |
-| P2 | `P2_Power.esch2` | 12 V 保护、5 V/3.3 V 变换 | F1 PTC、Q1 AO3401A、TPS562201（U1）、AMS1117-3.3（U2） |
+| P2 | `P2_Power.esch2` | 12 V 保护、5 V/3.3 V 变换 | F1 PTC 1.5 A、Q1 AO3407A、TPS562201（U1，L20 4.7 µH）、AMS1117-3.3（U2） |
 | P3 | `P3_MCU.esch2` | 主控、时钟、USB、OLED/编码器/蜂鸣器、电池/NTC 采样 | ESP32-C3-MINI-1-N4X（U3）、Si5351A（U4）、Y1/Y2（**U12 MCP4725 已删除**） |
 | P4 | `P4_Synth.esch2` | 频综输出、板间连接 | Si5351A 输出 J1（CLK1 置 NC）、I²C 上拉 |
 | P5 | `P5_PA_3V5.esch2` | 3.5 MHz 激励/功放/输出滤波 + PA 电源调制 | UCC27517（U6）、IRF510（Q8）、TPS552872 Buck-Boost（U21）、7 阶 LPF |
@@ -41,7 +41,7 @@
    │
    ├─ CH224Q PD 受电（J10 USB-C，请求 12 V）+ BQ25792 升降压充电（5–20 V 输入 → 3S 12.6 V）
    │
-   └─ Q11（高边开关, GATE_CTRL/SW3）→ +12V_IN → F1 1.1 A PTC → FUSED_12V
+   └─ Q11（高边开关, GATE_CTRL/SW3）→ +12V_IN → F1 1.5 A PTC → FUSED_12V
                 → D1 SMBJ15A 钳位 + D2 BZT52C10S 栅极钳位
                 → Q1 AO3401A 反接保护 → +12V
                      ├─ TPS562201 5.07 V → +5V（USB/显示/逻辑）
@@ -109,8 +109,8 @@ Si5351 CLK0 → J4 → 7 阶 LPF(L6/L12/L3/L7/L4 + C13/C14/C28/C29) → UCC27517
 
 ## 8. 天线端口与 VSWR 检测（P7）
 
-- 3.5 MHz：J7 BNC + D7 双向 TVS（SMBJ15A）；144 MHz 的 J8 SMA/D8 已随 V2.0 删除。
-- 单波段直接取样检波：`RF_OUT → R64(1 k) → TX_FWD → BAT54S → RC → TLV9061 → ADC_VSWR_FWD`；`ANT_3V5 → R66(1 k) → TX_REV → … → ADC_VSWR_REV`。
+- 3.5 MHz：J7 BNC + D7 天线 TVS（SMBJ30A）；144 MHz 的 J8 SMA/D8 已随 V2.0 删除。
+- 单波段直接取样检波（F-09 未实施前）：`RF_OUT → R64(10 k) → TX_FWD → BAT54S → RC → TLV9061 → ADC_VSWR_FWD`；`ANT_3V5 → R66(10 k) → TX_REV → … → ADC_VSWR_REV`，R87/R88 1 k 对地分压。
 - 判据：`ρ = √(Pre_v/Pre_f)`，`VSWR = (1+ρ)/(1−ρ)`；>2 告警、>3 持续 200 ms 停发。
 - 局限：直接取样方向性有限，Layout 后需实测 FWD/REV 分离度；如不足改定向耦合器（P6 备注已注明 `-20 dB / 直向性 ≥20 dB` 的微带耦合器方案）。
 
@@ -134,8 +134,8 @@ Si5351 CLK0 → J4 → 7 阶 LPF(L6/L12/L3/L7/L4 + C13/C14/C28/C29) → UCC27517
 
 ## 11. BOM 与预算
 
-- BOM：`hardware/bom/ARDF-Beacon-HW_BOM.csv`（**80 行 / 165 位号**，缺 LCSC 0，缺封装 0）。
-- 核价：`hardware/bom/BOM-COSTED.csv` + `hardware/bom/BUDGET.md`（V2.1）：80/80 行取到立创实时价，**电子料 ¥97.50/板**；单板总成本（5 片打样摊薄 + 10 % 备用金）**≈¥718**；10 片 ≈¥679/板。
+- BOM：`hardware/bom/ARDF-Beacon-HW_BOM.csv`（**76 行 / 181 位号**，缺 LCSC 0，缺封装 0；U3/OLED1/BZ1/ENC1 暂为 C99 内部码）。
+- 核价：`hardware/bom/BUDGET.md`（旧版，待按当前 BOM 重跑 `bom_budget.py`）；当前 BOM 尚未重新取实时价。
 - 采购风险（已处理）：IP2368→BQ25792+CH224Q；IRF510→**IRF510PBF（C727603）**；S8050→**S9013（C239009）**；SWPA6045 22 µH/1 µH→**YNR6045-220M（C341068）/ANR6045T1R0N（C7497118）**；TPS54331DRG4→**TPS552872RYQR（C22427496，Buck-Boost）**；PTC→**1210L110/16WR（C720185）**；NTC→**KNTC0603/10KJ3950（C20612968）**。
 
 ## 12. 仿真验证（详见 `hardware/docs/ANSYS-SIM.md`）
@@ -178,7 +178,7 @@ ANSYS Electronics Desktop 2025 R2 已打通（授权端口 1055 在 Windows 保�
 | R-10 | ✅ 已解决 | IP2368/IRF510/S8050/部分电感停售 | 替代料已选定并落 BOM（见 §11 与 `SELECTION-V2.md`） |
 | R-11 | 🟡 中 | EN 直接接 +3V3（无 RC） | 加 10 kΩ + 1 µF |
 | R-12 | 🟡 中 | ADC 极端驻波时超 3.1 V 推荐量程（未超绝对最大） | 固件按 3.1 V 饱和；或加钳位 |
-| R-13 | 🟡 中 | 3.5 MHz LPF 电容 C13/C28 为 X7R | 改 C0G，指定电感 Q≥100 |
+| R-13 | ✅ 已解决 | 3.5 MHz LPF 电容 C13/C28 已换 C0G（C97876）；C26 改 200 pF C0G | 见第 26/27 轮审计与 `PRE-LAYOUT-FINAL-CHECK.md` |
 | R-14 | 🟡 中 | HFSS 两模型已求解，但 lumped port 未与导体键合（AEDT 2025 R2 批处理限制）→ Zin/效率/增益不可信 | GUI 手工画 integration line 重跑（网格已存），或改同轴馈电+波端口 |
 | R-15 | ✅ 已删除 | P6 可读性 | 页面已删除 |
 | R-16 | 🟢 低 | P3 页面文字注释仍为旧版（Micro-USB、旧分压值） | 更新页面文字 |
@@ -190,3 +190,4 @@ ANSYS Electronics Desktop 2025 R2 已打通（授权端口 1055 在 Windows 保�
 | V1.0 | 2026-12-11 | 最终 Layout 前冻结：MCU 换 N4X 后全页复核、修 6 项（F-1…F-6）、补天线/计算/BOM/手册核对文档 |
 | V2.0 | 2026-12-12 | 射频系统简化：删除 144 MHz 发射机（P6 整页）及 J3/J8/D8/R65/U12；保留 3.5 MHz 单波段；98 网络 / 161 位号 / 电子料 ¥100.74 |
 | **V2.2** | **2026-12-12** | **J5/J7 合并 + TPS552872 Buck-Boost 12.1 V + Q14 NPN 键控；107 网络 / 176 位号 / 电子料待重算** |
+| **V2.3** | **2026-12-12** | **非阻塞项落地（C0G/200 pF/4.7 µH/1.5 A PTC/续流管/4.7 pF/IO2 上拉）+ 器件标准化复验；107 网络 / 0 单脚网 / DRC 0 / BOM 76 行 181 位号；R64/R66 修正为 10 k** |
