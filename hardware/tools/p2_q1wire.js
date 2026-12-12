@@ -1,0 +1,12 @@
+const info = await eda.dmt_Project.getCurrentProjectInfo();
+const b = info.data[0];
+const pg = (b.schematic.page || []).find(p => p.name === 'P2_Power');
+await eda.dmt_EditorControl.openDocument(pg.uuid);
+await eda.dmt_EditorControl.waitForDocumentReady(pg.uuid, 30000).catch(() => false);
+await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }).catch(() => false);
+const ctx = { projectId: info.uuid, schematicName: b.schematic.name, pageName: 'P2_Power' };
+const w = await eda.sch_SourcePrimitiveWire.add({ ...ctx, line: [[175, 445], [155, 445]], net: 'FUSED_12V' });
+const l = await eda.sch_SourcePrimitiveAttribute.addNetLabel({ ...ctx, net: 'FUSED_12V', x: 155, y: 445, rotation: 180 });
+await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }).catch(() => false);
+await new Promise(r => eda.sys_Timer.setTimeoutTimer('s', 1200, r));
+return { w, l };
