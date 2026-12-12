@@ -32,8 +32,8 @@
 | 144 MHz 链路 | P4 CLK1 → J3 → P6（2SC3357×3 + BD139 调幅）→ J6 | **整页删除**；CLK1 置 NC |
 | A2A 调幅 | MCP4725 DAC + TLV9061 环路（P3/P6） | **删除**（A1A 无需调制） |
 | 天线口 | J7 BNC（3.5）+ J8 SMA（144）；PA 输出经 J5 转接 | **仅 J7 BNC**；J5/J8/D8/R65 删除，PA 输出 ANT_3V5 直连 J7 |
-| 网络 / 位号 | 123 网络 / 209 位号 | **100 网络 / 165 位号** |
-| 单板电子料 | ¥134.01 | **¥97.50**（详见 `hardware/bom/BUDGET.md`） |
+| 网络 / 位号 | 123 网络 / 209 位号 | **102 网络 / 170 位号** |
+| 单板电子料 | ¥134.01 | **¥98.48**（详见 `hardware/bom/BUDGET.md`） |
 
 ## 文档与工具
 
@@ -44,7 +44,7 @@
 | 选型决策与改料记录 | [`hardware/docs/SELECTION-V2.md`](hardware/docs/SELECTION-V2.md) |
 | 数据手册逐脚核对（V2 复核） | [`hardware/docs/DATASHEET-VERIFY-V2.md`](hardware/docs/DATASHEET-VERIFY-V2.md) |
 | 各轮复核与 DRC 闭环 | [`hardware/docs/AUDIT.md`](hardware/docs/AUDIT.md) |
-| BOM 与预算 | [`hardware/bom/`](hardware/bom/)（97→80 行，209→165 位号） |
+| BOM 与预算 | [`hardware/bom/`](hardware/bom/)（97→80 行，209→170 位号） |
 | 器件技术手册 | [`assets/datasheet/`](assets/datasheet/)（27 份 + manifest） |
 | 可复算计算书 | [`tools/rfcalc.py`](tools/rfcalc.py)、[`hardware/docs/RF-CALC.md`](hardware/docs/RF-CALC.md)（144 MHz 章节为历史保留） |
 | 硬件选型专家 Skill（源） | [`skills/hardware-selection/`](skills/hardware-selection/)（已安装到 `~/.dsh/skills/`） |
@@ -56,9 +56,10 @@
 
 ## V2.0 验收状态（2026-12-12）
 
-- **6 页原理图 / 100 网络 / 0 单脚网**
+- **6 页原理图 / 102 网络 / 0 单脚网**
 - DRC：**1 条 `ATTRMATCHCODE` 警告**（10 个新/二供器件的库编号差异，属预期）
 - 6 页 `format validate`：**0 error**
-- BOM：**80 行 / 165 位号**（原 97 行 / 209 位号）
-- 电子料：**¥97.50/板**；单板 ¥718.40；10 片 ¥678.99/板
+- BOM：**80 行 / 170 位号**（原 97 行 / 209 位号）
+- 电子料：**¥98.48/板**；单板 ¥719.50；10 片 ¥680.09/板
+- 电池保护 FET：**DMN3051L-7（C155348，30 V / Vgs ±20 V / 5.8 A / 38 mΩ）**，AO3400A 已因 Vgs ±12 V 裕量不足被替换
 - 渲染检查图：`hardware/docs/P4_Synth-render-simplified.png`、`P7_Antenna-render-simplified.png`、`P3_MCU-render-simplified.png`

@@ -241,5 +241,25 @@
     "pdf_title": "",
     "sha256": "8ae84896e0e512a2",
     "head": "TRANSISTOR(NPN)   FEATURES  z  Complementary to S9012  z  Excellent hFE linearity    MARKING: J3  MAXIMUM RATINGS (TA=25℃ unless otherwise noted)   Symbol        Parameter  Value  "
+  },
+  "DMN3051L_datasheet": {
+    "file": "DMN3051L_datasheet.pdf",
+    "url": "https://datasheet.lcsc.com/datasheet/pdf/4eb884a1c49a59666e616cb80d7cd788.pdf",
+    "lcsc": "C155348",
+    "pages": 6,
+    "sha256": "b074bd3c1e2edd906b66dbc98308e52af52bee232ae5058c78eda90a93ece315",
+    "bytes": 520609,
+    "note": "DMN3051L-7 (30V, VGS ±20V, 5.8A, SOT-23)",
+    "saved": "2026-12-12"
+  },
+  "AO3406_datasheet": {
+    "file": "AO3406_datasheet.pdf",
+    "url": "https://datasheet.lcsc.com/datasheet/pdf/6293bea87ba917523c1d301d90d2a9a0.pdf",
+    "lcsc": "C88051",
+    "pages": 5,
+    "sha256": "fe285cb617730f857231d63f47c5aac425fdd59adf9d46bba498af1c440c9ed9",
+    "bytes": 542114,
+    "note": "AO3406 (30V, VGS ±20V, 3.6A, SOT-23) — alternate",
+    "saved": "2026-12-12"
   }
 }
