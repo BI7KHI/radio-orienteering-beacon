@@ -50,10 +50,11 @@ def main(dump_path):
         }
         for num, pi in (c.get("pinInfoMap") or {}).items():
             row["pins"][num] = pi.get("net")
-            if pi.get("net") is None:
+            net = pi.get("net")
+            if not net:  # None or "" both mean no named net (NC pin)
                 null_pins.append(f"{row['ref']}.{num}")
             else:
-                nets[pi["net"]].append(f"{row['ref']}.{num}")
+                nets[net].append(f"{row['ref']}.{num}")
         rows.append(row)
     rows.sort(key=lambda r: (r["ref"] or ""))
 

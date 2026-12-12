@@ -1,7 +1,7 @@
 # RADIO-ORIENTEERING-BEACON
 
 > 用于无线电定向运动（ARDF）的低成本 3.5 MHz 信标，面向比赛与训练。
-> **v1.0 首版（2026-12-13）**：单波段 80 m 发射机，6 页原理图，已完成手册级审计与逐行核价。
+> **v1.0 首版（2026-12-13）**：单波段 80 m 发射机，6 页原理图，已完成手册级审计、设计修复与逐行核价。
 
 ## 功能
 
@@ -10,7 +10,7 @@
 - **ESP32-C3-MINI-1** 主控，BLE 配置 + 板载 0.96″ OLED + 旋转编码器离线设置
 - **3S 18650 供电**：BQ25792 升降压充电（USB-C PD 12 V 受电，CH224Q）、BQ77915 保护与均衡
 - 电池电压 / NTC 温度采样；有源蜂鸣器提示
-- 单板电子料 **¥141.11**，整机（含天线/电池/外壳）约 **¥707**（5 片试制摊薄）
+- 单板电子料 **¥120.56**，整机（含天线/电池/外壳）约 **¥686**（5 片试制摊薄）
 
 ## 硬件架构
 
@@ -19,36 +19,48 @@
 | 主控 | ESP32-C3-MINI-1-N4X（BLE + 原生 USB） |
 | 时钟 | Si5351A-B，25 MHz 晶振，CLK0 = 3.5 MHz |
 | 驱动 | UCC27517（12 V 栅极驱动） |
-| 功放 | IRF510PBF Class-C，TPS552872 提供 12.109 V/1 A，FA-T220 散热器 |
+| 功放 | IRF510PBF Class-C，TPS552872 提供 12.109 V/1 A，通用 TO-220 散热片 |
 | 输出 | 18→50 Ω L 匹配 + 7 阶 C0G LPF（插损 0.71–0.81 dB，2f −49 dB） |
 | 天线 | 8 m 垂直拉杆 + 底部加感 + 1:4 un-un，BNC 接口 |
-| 电源 | 3S 18650 → 保护 → 主开关 → 12 V → TPS562201 5.07 V → AMS1117 3.3 V |
+| 电源 | 3S 18650 → 保护 → 充电器 SYS → 主开关 → 12 V → TPS562201 5.07 V → AMS1117 3.3 V |
 
 ## 设计状态（v1.0）
 
 | 项 | 值 |
 |---|---|
-| 图页 / 位号 | 6 页 / **172 位号** |
-| 网表 | **101 网络 / 496 已连引脚 / 44 个刻意 NC / 0 单脚网** |
+| 图页 / 位号 | 6 页 / **171 位号** |
+| 网表 | **101 网络 / 494 已连引脚 / 44 个刻意 NC / 0 单脚网** |
 | DRC | **6 页全部 0 项** |
-| BOM | **77 行 / 172 位号**，全部有价 |
-| 电子料 | **¥141.11/板**（立创 10–100 档） |
-| 已知限制 | 见 [`SCHEMATIC-DESIGN-SPEC.md`](hardware/docs/SCHEMATIC-DESIGN-SPEC.md) §11（D7 结电容、GPIO8 strapping、PA 上电窗口等 10 项） |
+| BOM | **74 行 / 171 位号**，全部有价 |
+| 电子料 | **¥120.56/板**（立创 10–100 档） |
 
-**v1.0 修复的两处确认错误**
+**本版修复/修改的 8 项**
 
-1. **D10 蜂鸣器续流二极管反接**（原 K=`BZ_N`、A=`+3V3`，正偏并在蜂鸣器两端，Q13 导通时形成无限流短路）→ 已旋转 180°，K=`+3V3`、A=`BZ_N`。
-2. **R31 100 kΩ → 10 kΩ**：GPIO8（ENC_A）是启动 strapping 脚，原 100 k×100 nF 的 10 ms 时间常数与 EN 的 10 ms 相同，复位释放时 GPIO8 恰在门限上，容差最坏会进入下载模式 → 改 10 k 后 τ=1 ms，裕量充足。
+| # | 项 | 处理 |
+|---|---|---|
+| 1 | D10 蜂鸣器续流二极管反接（致命） | 旋转 180°：K=`+3V3`、A=`BZ_N` |
+| 2 | R31 100 kΩ 使 GPIO8 启动裕量不足 | 改 10 kΩ（τ=1 ms） |
+| 3 | D7 天线 TVS 结电容数百 pF | **删除**（避免约 30% 功率损耗） |
+| 4 | ENC_A 占用 GPIO8（strapping） | **移到 GPIO1**，GPIO8 置 NC |
+| 5 | PA 键控上电默认导通 | 新增 R91 4.7 k 下拉 + R25 改 1 k，复位基极 0.31 V → 默认关断 |
+| 6 | 负载挂在 BAT 侧 | Q11 源极与栅极网络改接 **SYS_C** |
+| 7 | BQ77915 均衡电流约 50 mA（绝对最大值） | RIN 33 Ω → **100 Ω**（≈20 mA） |
+| 8 | HS1 散热器 ¥20.1 且库存 0 | 删除符号，改通用 TO-220 散热片（机械 BOM） |
+
+**固件需同步的接口变化**
+
+- `ENC_A`：GPIO8 → **GPIO1**
+- `KEY_PA`/`PWM_35`：GPIO20/GPIO21 不变（硬件已保证复位时 PA 不加电）
 
 ## 文档
 
 | 内容 | 位置 |
 |---|---|
 | 原理图设计说明书（v1.0） | [`hardware/docs/SCHEMATIC-DESIGN-SPEC.md`](hardware/docs/SCHEMATIC-DESIGN-SPEC.md) |
-| 审计报告（含手册依据与修复记录） | [`hardware/docs/AUDIT-v1.0.md`](hardware/docs/AUDIT-v1.0.md) |
+| 审计与修复记录（含手册依据） | [`hardware/docs/AUDIT-v1.0.md`](hardware/docs/AUDIT-v1.0.md) |
 | 射频系统方案 | [`hardware/docs/RF-System.md`](hardware/docs/RF-System.md) |
 | 可复算计算书 | [`hardware/docs/RF-CALC.md`](hardware/docs/RF-CALC.md) + [`hardware/tools/lpf_calc.py`](hardware/tools/lpf_calc.py) |
-| GPIO 映射 | [`hardware/docs/GPIO-MAP.md`](hardware/docs/GPIO-MAP.md) |
+| GPIO 映射（含固件变化） | [`hardware/docs/GPIO-MAP.md`](hardware/docs/GPIO-MAP.md) |
 | 选型决策 | [`hardware/docs/SELECTION-V2.md`](hardware/docs/SELECTION-V2.md)、[`BMS-SELECTION.md`](hardware/docs/BMS-SELECTION.md)、[`ANTENNA-SELECTION.md`](hardware/docs/ANTENNA-SELECTION.md) |
 | 手册逐脚核对 | [`hardware/docs/DATASHEET-VERIFY-V2.md`](hardware/docs/DATASHEET-VERIFY-V2.md)、[`P1-BMS-DATASHEET-CHECK.md`](hardware/docs/P1-BMS-DATASHEET-CHECK.md) |
 | BOM 与成本 | [`hardware/bom/BOM.md`](hardware/bom/BOM.md)、[`BOM-COSTED.csv`](hardware/bom/BOM-COSTED.csv) |
@@ -71,4 +83,5 @@
 ## 声明
 
 使用嘉立创 EDA 专业版（V4.1.126）设计；Agent 通过 CLI 驱动编辑器完成设计、审计与导出。
-原理图为**首版（v1.0）**，PCB 尚未布局；上板前请先处理 `SCHEMATIC-DESIGN-SPEC.md` §11 的已知限制与 `BOM.md` §4 的替换料号。
+原理图为**首版（v1.0）**，PCB 尚未布局；上板前请先处理 `BOM.md` §4 的替换料号，
+并按 `SCHEMATIC-DESIGN-SPEC.md` §11 的剩余事项确认（充电指示、电池防呆、C81 采购码）。
