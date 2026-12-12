@@ -63,7 +63,7 @@
 | 可复算计算书 | [`hardware/docs/RF-CALC.md`](hardware/docs/RF-CALC.md) + [`hardware/tools/lpf_calc.py`](hardware/tools/lpf_calc.py) |
 | GPIO 映射（含固件变化） | [`hardware/docs/GPIO-MAP.md`](hardware/docs/GPIO-MAP.md) |
 | 选型决策 | [`hardware/docs/SELECTION-V2.md`](hardware/docs/SELECTION-V2.md)、[`BMS-SELECTION.md`](hardware/docs/BMS-SELECTION.md)、[`ANTENNA-SELECTION.md`](hardware/docs/ANTENNA-SELECTION.md) |
-| 手册逐脚核对 | [`hardware/docs/DATASHEET-VERIFY-V2.md`](hardware/docs/DATASHEET-VERIFY-V2.md)、[`P1-BMS-DATASHEET-CHECK.md`](hardware/docs/P1-BMS-DATASHEET-CHECK.md) |
+| 手册逐脚核对 | [`hardware/docs/DATASHEET-VERIFY-V2.md`](hardware/docs/DATASHEET-VERIFY-V2.md) |
 | BOM 与成本 | [`hardware/bom/BOM.md`](hardware/bom/BOM.md)、[`BOM-COSTED.csv`](hardware/bom/BOM-COSTED.csv) |
 | 预算 | [`hardware/bom/BUDGET.md`](hardware/bom/BUDGET.md) |
 | EDA 工程 | [`hardware/eda/ARDF-Beacon-HW/`](hardware/eda/ARDF-Beacon-HW/) |
