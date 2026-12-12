@@ -1,5 +1,7 @@
 # 3.5 MHz VSWR 定向耦合器设计（Tandem Match / Stockton 桥）
 
+> **状态：已取消（2026-12-13）。** 用户决定删除 VSWR 测量电路；本文件仅保留设计/计算记录，不再实施。P6 现仅 J7+D7。
+
 > 目的：替换当前 P6 上“FWD/REV 同取自 ANT_3V5”的无效检波，提供真正的正向/反向功率采样。
 > 参考：C. G. Sontheimer 专利 US 3,426,298；Giangrandi “The Tandem match – a closer look”；G4FON Stockton Bridge（FT37-43，12T）。
 > 版本：V1　日期：2026-12-12　适用：P5_PA_3V5（PA 输出）→ P6_Antenna（天线口）

@@ -1,0 +1,14 @@
+const info = await eda.dmt_Project.getCurrentProjectInfo();
+const b = info.data[0];
+const pg = (b.schematic.page || []).find(p => p.name === 'P3_MCU');
+await eda.dmt_EditorControl.openDocument(pg.uuid);
+await eda.dmt_EditorControl.waitForDocumentReady(pg.uuid, 30000).catch(() => false);
+await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }).catch(() => false);
+const ctx = { projectId: info.uuid, schematicName: b.schematic.name, pageName: 'P3_MCU' };
+const out = {};
+out.rmWire = await eda.sch_SourcePrimitiveWire.remove({ ...ctx, primitiveId: '40fb1b517b6726bc' });
+out.nc13 = await eda.sch_SourcePin.setNoConnect({ ...ctx, primitiveId: '1cd93c690491de29', pinId: '1cd93c690491de29-e22', noConnect: true });
+out.nc5 = await eda.sch_SourcePin.setNoConnect({ ...ctx, primitiveId: '1cd93c690491de29', pinId: '1cd93c690491de29-e26', noConnect: true });
+await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }).catch(() => false);
+await new Promise(r => eda.sys_Timer.setTimeoutTimer('s', 1200, r));
+return out;

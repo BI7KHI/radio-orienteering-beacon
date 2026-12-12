@@ -30,7 +30,7 @@
 | P3 | `P3_MCU.esch2` | 主控、时钟、USB、OLED/编码器/蜂鸣器、电池/NTC 采样 | ESP32-C3-MINI-1-N4X（U3）、Si5351A（U4）、Y1/Y2（**U12 MCP4725 已删除**） |
 | P4 | `P4_Synth.esch2` | 频综输出、板间连接 | Si5351A 输出 J1（CLK1 置 NC）、I²C 上拉 |
 | P5 | `P5_PA_3V5.esch2` | 3.5 MHz 激励/功放/输出滤波 + PA 电源调制 | UCC27517（U6）、IRF510（Q8）、TPS552872 Buck-Boost（U21）、7 阶 LPF |
-| P6 | `P6_Antenna.esch2` | 天线端口 + 单波段 VSWR 检测 | J7 BNC（3.5 MHz）、BAT54S（D4/D5）、TLV9061（U8/U9） |
+| P6 | `P6_Antenna.esch2` | 3.5 MHz 天线端口（VSWR 测量已删除） | J7 BNC、D7 SMBJ30A |
 
 ## 3. 电源与电池管理（P1/P2）
 
@@ -74,7 +74,7 @@
 - **U4 Si5351A**（MSOP-10，I²C **0x60**）：CLK0 3.510–3.600 MHz（3.5 MHz 链路）；CLK1 **关闭（pin 9 NC）**，CLK2 预留；25 MHz 晶振 Y1（+20 ppm），32.768 kHz Y2 供 RTC。
 - I²C 总线：Si5351A(0x60) + **MCP4725(0x61，A0=+3V3)** + SSD1306 OLED(0x3C) + **BQ25792(0x6B)** + J2 扩展；4.7 kΩ 上拉。
 - **GPIO 分配、strapping 约束、ADC 通道**:详见 `hardware/docs/GPIO-MAP.md`，要点：
-  - ADC1：VBATT=IO0、VSWR_FWD=IO1、VSWR_REV=IO2、NTC=IO3；
+  - ADC1：VBATT=IO0、NTC=IO3；IO1/IO2 已随 VSWR 测量删除设为 NC；
   - **BOOT_KEY 必须放 GPIO9**（strapping，本轮已从 IO8 换到 IO9），ENC_A 移至 IO8；
   - USB D−/D+ = IO18/IO19（固定功能）；
   - `TONE_1K` 同时接 MCP4725.VOUT 与 U3.TXD0 → 固件必须把 GPIO21 置高阻（见 §14 R-03）。
@@ -107,12 +107,12 @@ Si5351 CLK0 → J4 → 7 阶 LPF(L6/L12/L3/L7/L4 + C13/C14/C28/C29) → UCC27517
 >
 > 删除理由：本机仅参加 80 m（3.5 MHz）组别/训练；144 MHz 的 A2A 调幅对 3.5 MHz A1A 无用，删除后 BOM 减少 48 个位号、整页 Layout 面积释放。历史设计数据保留在 `RF-CALC.md` §3/§9、`P6` 相关提交中，仅供参考，不再实施。
 
-## 8. 天线端口与 VSWR 检测（P7）
+## 8. 天线端口（P6）
 
 - 3.5 MHz：J7 BNC + D7 天线 TVS（SMBJ30A）；144 MHz 的 J8 SMA/D8 已随 V2.0 删除。
-- 单波段直接取样检波（F-09 未实施前）：`RF_OUT → R64(10 k) → TX_FWD → BAT54S → RC → TLV9061 → ADC_VSWR_FWD`；`ANT_3V5 → R66(10 k) → TX_REV → … → ADC_VSWR_REV`，R87/R88 1 k 对地分压。
-- 判据：`ρ = √(Pre_v/Pre_f)`，`VSWR = (1+ρ)/(1−ρ)`；>2 告警、>3 持续 200 ms 停发。
-- 局限：直接取样方向性有限，Layout 后需实测 FWD/REV 分离度；如不足改定向耦合器（P6 备注已注明 `-20 dB / 直向性 ≥20 dB` 的微带耦合器方案）。
+- **VSWR 测量电路已按用户决策删除（2026-12-13）**：R64/R66/R87/R88、D4/D5、C37/C50、R61/R62、U8/U9 全部移除；P6 仅保留 J7+D7，`ANT_3V5`=L4.2/J7.5/D7.1。
+- U3.5（IO2）/U3.13（IO1）原 ADC_VSWR 输入设为 NC；固件不再做 VSWR 采样/保护，射频功率由 P5 FB 注入开环设定。
+- D7 Cj 需 Layout 前实测：390 pF→VSWR≈1.53/0.4 dB，1.26 nF→≈3.6/1.9 dB；>500 pF 建议换低容 TVS。
 
 ## 9. 天线系统（选型与安装）
 
@@ -134,7 +134,7 @@ Si5351 CLK0 → J4 → 7 阶 LPF(L6/L12/L3/L7/L4 + C13/C14/C28/C29) → UCC27517
 
 ## 11. BOM 与预算
 
-- BOM：`hardware/bom/ARDF-Beacon-HW_BOM.csv`（**76 行 / 181 位号**，缺 LCSC 0，缺封装 0；U3/OLED1/BZ1/ENC1 暂为 C99 内部码）。
+- BOM：`hardware/bom/ARDF-Beacon-HW_BOM.csv`（**75 行 / 169 位号**，缺 LCSC 0，缺封装 0；U3/OLED1/BZ1/ENC1 暂为 C99 内部码；HS1 散热器已加入）。
 - 核价：`hardware/bom/BUDGET.md`（旧版，待按当前 BOM 重跑 `bom_budget.py`）；当前 BOM 尚未重新取实时价。
 - 采购风险（已处理）：IP2368→BQ25792+CH224Q；IRF510→**IRF510PBF（C727603）**；S8050→**S9013（C239009）**；SWPA6045 22 µH/1 µH→**YNR6045-220M（C341068）/ANR6045T1R0N（C7497118）**；TPS54331DRG4→**TPS552872RYQR（C22427496，Buck-Boost）**；PTC→**1210L110/16WR（C720185）**；NTC→**KNTC0603/10KJ3950（C20612968）**。
 
@@ -177,7 +177,7 @@ ANSYS Electronics Desktop 2025 R2 已打通（授权端口 1055 在 Windows 保�
 | R-09 | ✅ 已修 | D3 B5819W 阴阳极反接（+5V→USB 导通） | 本轮 F-7：镜像后 A→VBUS、K→+5V |
 | R-10 | ✅ 已解决 | IP2368/IRF510/S8050/部分电感停售 | 替代料已选定并落 BOM（见 §11 与 `SELECTION-V2.md`） |
 | R-11 | 🟡 中 | EN 直接接 +3V3（无 RC） | 加 10 kΩ + 1 µF |
-| R-12 | 🟡 中 | ADC 极端驻波时超 3.1 V 推荐量程（未超绝对最大） | 固件按 3.1 V 饱和；或加钳位 |
+| R-12 | ✅ 已删除 | ADC 极端驻波时超 3.1 V 推荐量程 | VSWR 测量已删除，不再适用 |
 | R-13 | ✅ 已解决 | 3.5 MHz LPF 电容 C13/C28 已换 C0G（C97876）；C26 改 200 pF C0G | 见第 26/27 轮审计与 `PRE-LAYOUT-FINAL-CHECK.md` |
 | R-14 | 🟡 中 | HFSS 两模型已求解，但 lumped port 未与导体键合（AEDT 2025 R2 批处理限制）→ Zin/效率/增益不可信 | GUI 手工画 integration line 重跑（网格已存），或改同轴馈电+波端口 |
 | R-15 | ✅ 已删除 | P6 可读性 | 页面已删除 |
@@ -191,3 +191,4 @@ ANSYS Electronics Desktop 2025 R2 已打通（授权端口 1055 在 Windows 保�
 | V2.0 | 2026-12-12 | 射频系统简化：删除 144 MHz 发射机（P6 整页）及 J3/J8/D8/R65/U12；保留 3.5 MHz 单波段；98 网络 / 161 位号 / 电子料 ¥100.74 |
 | **V2.2** | **2026-12-12** | **J5/J7 合并 + TPS552872 Buck-Boost 12.1 V + Q14 NPN 键控；107 网络 / 176 位号 / 电子料待重算** |
 | **V2.3** | **2026-12-12** | **非阻塞项落地（C0G/200 pF/4.7 µH/1.5 A PTC/续流管/4.7 pF/IO2 上拉）+ 器件标准化复验；107 网络 / 0 单脚网 / DRC 0 / BOM 76 行 181 位号；R64/R66 修正为 10 k** |
+| **V2.4** | **2026-12-13** | **删除 VSWR 测量（P6 仅 J7+D7，U3.5/13 NC）；新增 HS1 FA-T220-25E 散热器；101 网络 / 0 单脚网 / DRC 0 / BOM 75 行 169 位号** |
