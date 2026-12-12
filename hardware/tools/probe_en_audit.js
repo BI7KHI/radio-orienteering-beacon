@@ -1,0 +1,12 @@
+const info = await eda.dmt_Project.getCurrentProjectInfo();
+const b = info.data[0];
+const pg = (b.schematic.page || []).find(p => p.name === 'P3_MCU');
+await eda.dmt_EditorControl.openDocument(pg.uuid);
+await eda.dmt_EditorControl.waitForDocumentReady(pg.uuid, 30000).catch(() => false);
+await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }).catch(() => false);
+const ctx = { projectId: info.uuid, schematicName: b.schematic.name, pageName: 'P3_MCU' };
+const reg = await eda.sch_Document.getElementsInRegion({ ...ctx, region: { minX: 760, minY: 730, maxX: 840, maxY: 760 } });
+const all = await eda.sch_Document.getElementsInRegion({ ...ctx, region: { minX: -100, minY: -100, maxX: 1800, maxY: 1200 }, types: ['Component'] });
+const comps = [];
+for (const e of (all.value || [])) comps.push({ ref: e.designator, id: e.primitiveId });
+return { region: (reg.value || []).map(e => ({ type: e.type, id: e.primitiveId, net: e.net, line: e.line, x: e.x, y: e.y, text: e.text })), comps };
