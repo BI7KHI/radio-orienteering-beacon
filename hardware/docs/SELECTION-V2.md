@@ -1,9 +1,12 @@
 # 设计选型 V2 —— 停售/缺货物料替代与充电子系统重新选型
 
+> **v1.0 适用性（2026-12-13）**：选型决策仍有效；本文记录的 IP2368→BQ25792 替换已完成并复验，
+> 最新电气结论见 `AUDIT-v1.0.md`。
+
 | 项 | 内容 |
 |---|---|
 | 版本 | V1.0（2026-12-11） |
-| 依据 | `hardware/docs/DATASHEET-PIN-VERIFY.md`（19 条手册异常）、`hardware/bom/BUDGET.md`（12 项询价/停售）、`hardware/docs/BMS-SELECTION.md` |
+| 依据 | `hardware/docs/DATASHEET-VERIFY-V2.md`（19 条手册异常）、`hardware/bom/BUDGET.md`（12 项询价/停售）、`hardware/docs/BMS-SELECTION.md` |
 | 数据源 | 立创商城（szlcsc.com / wmsc API）实时库存与阶梯价，抓取日 2026-12-11；嘉立创 EDA 专业版标准库（`lib_Device`） |
 | 口径 | 只选**立创在售、有库存、有原厂手册**的料号；社区伪编号（C99xxxxxxx）不作为正式 BOM 料号 |
 
@@ -173,7 +176,7 @@ I²C 地址 0x6B，上电后写入：
 1. **P1 重画**：删 IP2368 及外围 → 放 BQ25792 + CH224Q + 电感/采样电阻/电容 → 逐脚对照 §4.1 → 渲染检查（R1–R9）；
 2. **P2/P5 换料**：IRF510PBF、TPS54331DR、L2/L6、NTC/PTC；
 3. **BOM/预算重算**：更新 `BOM-COSTED.csv`/`BUDGET.md`（预计电子料 +¥2 左右，充电部分器件数下降）；
-4. **手册核对**：新增 BQ25792/CH224Q 逐脚表写入 `DATASHEET-PIN-VERIFY.md`；
+4. **手册核对**：新增 BQ25792/CH224Q 逐脚表写入 `DATASHEET-VERIFY-V2.md`；
 5. 全部完成后重跑 网表/DRC/validate，并更新 `SCHEMATIC-DESIGN-SPEC.md`。
 
 ## 9. 证据与复现
@@ -193,6 +196,6 @@ I²C 地址 0x6B，上电后写入：
 | L6 ANR6045T1R0N（C7497118） | ✅ 已换器件 | 1 µH / Isat 10 A |
 | F1 1210L110/16WR（C720185） | ✅ 已换器件 | 1.1 A / 16 V |
 | RT1/RT2 KNTC0603/10KJ3950（C20612968） | ✅ 已换器件 | 10 kΩ B3950 |
-| 充电链路 BQ25792 + CH224Q | ✅ **已落图** | P1 已拆除 IP2368 并放入 BQ25792（U11）+ CH224Q（U13）+ 26 件外围；114 网络/0 单脚网/validate 0；DRC 仅 1 条 ATTRMATCHCODE 警告；详见 `P1-REWORK-PLAN.md` §8 |
+| 充电链路 BQ25792 + CH224Q | ✅ **已落图** | P1 已拆除 IP2368 并放入 BQ25792（U11）+ CH224Q（U13）+ 26 件外围；114 网络/0 单脚网/validate 0；DRC 仅 1 条 ATTRMATCHCODE 警告；详见 `AUDIT-v1.0.md` §8 |
 
 > 换料后网表仍为 **109 网络 / 0 单脚网**；DRC 现有 1 条 `ATTRMATCHCODE` 警告（U5/Q8 二供料），其余 0。

@@ -1,12 +1,15 @@
 # ARDF 信标发射机 — 射频计算书（RF Calculation Book）
 
+> **v1.0 适用性（2026-12-13）**：§1（3.5 MHz LPF）与 §2（3.5 MHz PA）为现行设计依据；
+> §3/§4 的 144 MHz 链路、A2A 调幅、VSWR 耦合器章节为历史记录，对应电路已从工程删除。
+
 > **注意（V2.0，2026-12-12）**：本题主已简化为**单波段 3.5 MHz**。本文件中 **144 MHz 相关章节（§3、§9 中的 144 项、天线偶极等）为历史计算记录**，仅供参考，对应电路 `P6_PA_144` 已随 V2.0 删除；现行有效部分为 3.5 MHz 链路（§1/§2/§4–§8 中 3.5 MHz 相关）。
 
 > 项目：`radio-orienteering-beacon`　｜　版本：**V1.0**　｜　日期：2026-12-11
 > 依据：[IARU R1 ARDF Part-B 2025 规则全文](../../assets/documents/_rules_text.txt)（T2.6 / T2.8）｜
 > [RF-System.md](RF-System.md)｜[Hardware-Solution.md](../../assets/documents/Hardware-Solution.md)（选型书）
 > 元件值唯一来源：[hardware/bom/ARDF-Beacon-HW_BOM.csv](../bom/ARDF-Beacon-HW_BOM.csv)（LCEDA 由原理图导出，UTF-16/TAB，快照 2026-12-11 00:59:52）
-> 网表连接：[_nets_round1.json](_work/_nets_round1.json)（快照 2026-12-11 01:00:18，8821 B，110 网络）
+> 网表连接：`_nets_round1.json`（2026-12-11 旧快照，已随 `_work/` 清理）（快照 2026-12-11 01:00:18，8821 B，110 网络）
 > 计算脚本（可直接复算，输出见附录 B/C）：
 > [hardware/tools/lpf_calc.py](../tools/lpf_calc.py)、[hardware/tools/antenna_calc.py](../tools/antenna_calc.py)
 
@@ -745,7 +748,7 @@ ERP_PEP     = Pc·3.0625·10^(−L/10) 必须 ≤ 1.0 W
 
 | # | 问题 | 证据 | 影响 | 建议 |
 |---|---|---|---|---|
-| ① | **3.5 MHz 功率控制通路缺失**：FB_35 只有 R14/R15，无 MCU PWM 注入；R14/R15 把 Vout 定在 0.8×(1+100k/6.8k)=12.56 V | [_nets_round1.json](_work/_nets_round1.json) 网表 | T2.6 的 1–5 W 无法调节，只有 ~4 W 一档 | 在 FB_35 增加 MCU PWM + RC 注入（原设计意图），或改用数字电位器 |
+| ① | **3.5 MHz 功率控制通路缺失**：FB_35 只有 R14/R15，无 MCU PWM 注入；R14/R15 把 Vout 定在 0.8×(1+100k/6.8k)=12.56 V | `_nets_round1.json`（2026-12-11 旧快照，已随 `_work/` 清理） 网表 | T2.6 的 1–5 W 无法调节，只有 ~4 W 一档 | 在 FB_35 增加 MCU PWM + RC 注入（原设计意图），或改用数字电位器 |
 | ② | **A2A 调制器驱动断线**：R11.2 接 U7.IN−（MOD_FB），Q7_GATE/BD139 基极无驱动源 | 网表 | 调制器不工作，A2A 无法实现 | 把 U7.OUT 经 R11 接到 Q6.1/Q7.1（Q7_GATE 网络），R9 从 +PA144 取反馈 |
 | ③ | **TLV9061 供电 12 V**（abs max 5.5 V） | 网表 U7.5=+12V | 芯片击穿 | 换 TLV9301/TLV9361（36 V），或独立 5 V 供电（但那样输出摆幅不够，见 ④） |
 | ④ | **调制头寸不足**：维持 Vmax=12 V 时 Vb 需 13.2–14.5 V > 12 V | §3.4 计算 | m=75% 时包络顶部削顶；降级到 Vmax=10.3 V 则 Pc 只剩 0.22 W | 调制器驱动改 15 V 轨；或 BD139 换 PNP 调整管 |
@@ -775,9 +778,9 @@ python hardware/tools/antenna_calc.py    # §4–§6 的全部数字
   （脚本中标注了每个常量的 BOM 位号），**没有从理想公式反推**。
 
 **本文件对应的原理图证据**（只读，未修改任何 `.esch2`）：
-- 网表：[_nets_round1.json](_work/_nets_round1.json)（本轮新导出，含 LPF1–LPF4/RF_OUT/PA_DRAIN/PA_FEED/LPF144_x/OUT_144/FIN_COLL 等网络名）
+- 网表：`_nets_round1.json`（2026-12-11 旧快照，已随 `_work/` 清理）（本轮新导出，含 LPF1–LPF4/RF_OUT/PA_DRAIN/PA_FEED/LPF144_x/OUT_144/FIN_COLL 等网络名）
 - BOM：[ARDF-Beacon-HW_BOM.csv](../bom/ARDF-Beacon-HW_BOM.csv)（LCEDA BOM 导出，UTF-16/TAB）
-- 页说明：[P5-topology.md](P5-topology.md)
+- 页说明：`P5-topology.md`（已清理）
 
 ---
 
