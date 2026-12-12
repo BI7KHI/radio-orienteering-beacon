@@ -1,5 +1,7 @@
 # ARDF 信标发射机 — 射频计算书（RF Calculation Book）
 
+> **注意（V2.0，2026-12-12）**：本题主已简化为**单波段 3.5 MHz**。本文件中 **144 MHz 相关章节（§3、§9 中的 144 项、天线偶极等）为历史计算记录**，仅供参考，对应电路 `P6_PA_144` 已随 V2.0 删除；现行有效部分为 3.5 MHz 链路（§1/§2/§4–§8 中 3.5 MHz 相关）。
+
 > 项目：`radio-orienteering-beacon`　｜　版本：**V1.0**　｜　日期：2026-12-11
 > 依据：[IARU R1 ARDF Part-B 2025 规则全文](../../assets/documents/_rules_text.txt)（T2.6 / T2.8）｜
 > [RF-System.md](RF-System.md)｜[Hardware-Solution.md](../../assets/documents/Hardware-Solution.md)（选型书）

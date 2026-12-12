@@ -1,5 +1,7 @@
 # ANSYS HFSS 天线仿真验证报告（ARDF 信标）
 
+> **注意（V2.0，2026-12-12）**：144 MHz 发射机已删除，`dip144.aedt` 为历史模型，不再用于本设计；现行仿真对象仅 `whip35.aedt`（3.5 MHz 加感鞭）。
+
 > 版本：V1.0　日期：2026-12-11
 > 工具：Ansys Electronics Desktop 2025 R2（`D:\Program Files\ANSYS Inc\v252\AnsysEM\ansysedt.exe`），
 > 批处理脚本：`ansysedt.exe -ng -runscriptandexit <script.py>`，脚本引擎 IronPython 2.7.4

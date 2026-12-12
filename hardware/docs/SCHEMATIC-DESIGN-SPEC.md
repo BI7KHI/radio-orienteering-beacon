@@ -3,23 +3,23 @@
 | 项 | 内容 |
 |---|---|
 | 工程 | `hardware/eda/ARDF-Beacon-HW`（嘉立创 EDA 专业版 V4.1.126） |
-| 版本 | V1.0（最终 Layout 前冻结版） |
-| 日期 | 2026-12-11 |
+| 版本 | **V2.0 单波段版**（2026-12-12：删除 144 MHz 发射机） |
+| 日期 | 2026-12-12 |
 | 依据 | IARU R1 ARDF Part-B 规则（`assets/documents/_rules_text.txt`）、`DATASHEET-PIN-VERIFY.md`、`RF-CALC.md`、`BUDGET.md` |
-| 状态 | 原理图电气闭环：**109 网络 / 0 单脚网 / DRC 0 / 7 页 format validate 0 error**（含 F-7 修复后复验）；仍有 16 项手册级问题待修（见 §14） |
+| 状态 | 原理图电气闭环：**98 网络 / 0 单脚网 / DRC 1 条 ATTRMATCHCODE 警告 / 6 页 format validate 0 error**；144 MHz 链路已删除（见 §7） |
 
 ---
 
 ## 1. 系统概述
 
-单板 ARDF 信标，3S 18650 供电，USB-C PD 充电，BLE 配置，可同时在两个比赛波段发射：
+单板 ARDF 信标，3S 18650 供电，USB-C PD 充电，BLE 配置，**单波段 3.5 MHz 发射**（V2.0 起删除 144 MHz）：
 
 | 波段 | 频率 | 调制 | 功率 | 极化 | 规则条款 |
 |---|---|---|---|---|---|
 | 80 m | 3.510–3.600 MHz | **A1A**（键控未调制载波） | 传导 **1–5 W** | 垂直 | T2.6 |
-| 2 m | 144.500–144.900 MHz | **A2A**（调幅音频 1 kHz，m = 70–80 %） | **ERP 0.25–1 W** | 水平 | T2.8 |
+| ~~2 m~~ | ~~144.500–144.900 MHz~~ | — | — | — | T2.8：**已随 P6 删除，不再实施** |
 
-频率稳定度要求 ≤ 50 ppm，两波段共用 25 MHz 晶振（+20 ppm），NTC 温度补偿后剩余 ≤ ±5 ppm。
+频率稳定度要求 ≤ 50 ppm，3.5 MHz 链路使用 25 MHz 晶振（+20 ppm），NTC 温度补偿后剩余 ≤ ±5 ppm。
 
 ## 2. 原理图页面划分
 
@@ -27,11 +27,10 @@
 |---|---|---|---|
 | P1 | `P1_BMS.esch2` | 电池保护 + PD 充电 + 电源开关 | BQ7791500PWR（U10）、**BQ25792（U11）**、**CH224Q（U13）**、Q9/Q10/Q11、J9 电池、J10 USB-C |
 | P2 | `P2_Power.esch2` | 12 V 保护、5 V/3.3 V 变换 | F1 PTC、Q1 AO3401A、TPS562201（U1）、AMS1117-3.3（U2） |
-| P3 | `P3_MCU.esch2` | 主控、时钟、USB、OLED/编码器/蜂鸣器、电池/NTC 采样、MCP4725 DAC | ESP32-C3-MINI-1-N4X（U3）、Si5351A（U4）、Y1/Y2、MCP4725（U12） |
-| P4 | `P4_Synth.esch2` | 频综输出、板间连接 | Si5351A 输出 J3/J4、I²C 上拉 |
+| P3 | `P3_MCU.esch2` | 主控、时钟、USB、OLED/编码器/蜂鸣器、电池/NTC 采样 | ESP32-C3-MINI-1-N4X（U3）、Si5351A（U4）、Y1/Y2（**U12 MCP4725 已删除**） |
+| P4 | `P4_Synth.esch2` | 频综输出、板间连接 | Si5351A 输出 J1（CLK1 置 NC）、I²C 上拉 |
 | P5 | `P5_PA_3V5.esch2` | 3.5 MHz 激励/功放/输出滤波 + PA 电源调制 | UCC27517（U6）、IRF510（Q8）、TPS54331（U5）、7 阶 LPF |
-| P6 | `P6_PA_144.esch2` | 144 MHz 预滤/驱动/末级/调幅/输出滤波 | 2SC3357（Q3/Q4/Q5）、BD139（Q6）、Q7、TLV9301（U7）、LPF |
-| P7 | `P7_Antenna.esch2` | 天线端口 + 双波段 VSWR 检测 | J7 BNC（3.5 MHz）、J8 SMA（144 MHz）、BAT54S（D4/D5）、TLV9061（U8/U9） |
+| P7 | `P7_Antenna.esch2` | 天线端口 + 单波段 VSWR 检测 | J7 BNC（3.5 MHz）、BAT54S（D4/D5）、TLV9061（U8/U9） |
 
 ## 3. 电源与电池管理（P1/P2）
 
@@ -47,8 +46,7 @@
                 → Q1 AO3401A 反接保护 → +12V
                      ├─ TPS562201 5.07 V → +5V（USB/显示/逻辑）
                      │      └─ AMS1117-3.3 → +3V3（MCU/频综/DAC/运放）
-                     ├─ TPS54331 → +PA35V（3.5 MHz PA 漏极，FB 可调 6–12 V）
-                     └─ L17/L19 → 144 MHz 驱动/末级供电（BD139 串联调幅产生 +PA144）
+                     └─ TPS54331 → +PA35V（3.5 MHz PA 漏极，FB 可调 6–12 V）
 ```
 
 ### 3.2 关键计算（均已对照手册）
@@ -73,7 +71,7 @@
 ## 4. 主控与时钟（P3/P4）
 
 - **U3 ESP32-C3-MINI-1-N4X**（4 MB Flash，−40…85 °C，13.2×16.6 mm）：BLE 配置、周期调度、ADC、I²C、USB-Serial-JTAG 烧录。
-- **U4 Si5351A**（MSOP-10，I²C **0x60**）：CLK0 3.510–3.600 MHz（3.5 MHz 链路），CLK1 144.500–144.900 MHz（144 MHz 链路）；25 MHz 晶振 Y1（+20 ppm），32.768 kHz Y2 供 RTC。
+- **U4 Si5351A**（MSOP-10，I²C **0x60**）：CLK0 3.510–3.600 MHz（3.5 MHz 链路）；CLK1 **关闭（pin 9 NC）**，CLK2 预留；25 MHz 晶振 Y1（+20 ppm），32.768 kHz Y2 供 RTC。
 - I²C 总线：Si5351A(0x60) + **MCP4725(0x61，A0=+3V3)** + SSD1306 OLED(0x3C) + **BQ25792(0x6B)** + J2 扩展；4.7 kΩ 上拉。
 - **GPIO 分配、strapping 约束、ADC 通道**:详见 `hardware/docs/GPIO-MAP.md`，要点：
   - ADC1：VBATT=IO0、VSWR_FWD=IO1、VSWR_REV=IO2、NTC=IO3；
@@ -103,25 +101,16 @@ Si5351 CLK0 → J4 → 7 阶 LPF(L6/L12/L3/L7/L4 + C13/C14/C28/C29) → UCC27517
 - **缺口**：`FB_35` 只有 R14/R15 分压（12.56 V），**没有 PWM/DAC 注入**，无法实现 1–5 W 连续功率控制（`RF-CALC.md` §9-①）。需在 R14 下端加 PWM 注入 RC + MCU 引脚（或改用数字电位器）。
 - 键控：Q2（GATE_KEY）切断 PA 供电，实现 A1A。
 
-## 7. 144 MHz 链路与 A2A 调幅（P6）
+## 7. 144 MHz 链路与 A2A 调幅（P6）——**已删除（V2.0）**
 
-```
-CLK_144 → 预滤(L13–L16/C30–C32) → 2SC3357 A 类驱动(Q3) → 二功分 → 2×2SC3357 Class-C(Q4/Q5)
-   → 7 阶 LPF(L8–L11/C39–C41) → OUT_144 → J6 SMA
-                    ▲
-   BD139(Q6)+Q7 串联调幅 ← U7(TLV9301) 反馈环 ← R9/R10/C42 取样 +PA144，TONE_1K 输入
-```
-
-- 输出 LPF：插损 0.69 dB，二次/三次 47.5/75.6 dB，VSWR ≤1.25（`RF-CALC.md` §3）。
-- 调制：`G = 1 + R9/R10 = 1 + 100k/33k = 4.03`（12.1 dB）；m = 0.75 时 DAC 需 1.70 V DC + 1.28 Vpk，**但 Q6 基极需 13.2–14.5 V 摆幅 > 12 V 轨** → 调制裕量不足（`RF-CALC.md` §9-②），需提高 +PA144 供电或降低 R9/R10 增益。
-- **本轮修复 F-6**：R11.2 由 MOD_FB 改接 Q7_GATE，恢复"U7.OUT → R11 → Q6 基极/Q7 栅极"的驱动链；MOD_FB = R9/R10/C42/U7.IN− 为纯反馈节点。
-- **F-5**：U7 由 TLV9061（5.5 V）换为 **TLV9301IDBVR（40 V，SOT-23-5，C2867945）**，可安全工作在 +12 V。
-- ERP 核算：载波 0.30 W 时 ERP ≈ 0.204 W < 0.25 W 下限；PEP ≈ 0.63 W。需把载波提到 ≥0.31 W 且滤波损耗 ≤0.5 dB（`RF-CALC.md` §9-③）。
+> 2026-12-12 按需求简化射频系统：**整页删除 P6_PA_144**（预滤、2SC3357 驱动/末级、BD139 串联调幅、TLV9301 环路、7 阶 LPF），并同步删除 P4 的 J3/CLK1、P7 的 J8/D8/R65、P3 的 MCP4725（U12）与 TONE_1K 链路。
+>
+> 删除理由：本机仅参加 80 m（3.5 MHz）组别/训练；144 MHz 的 A2A 调幅对 3.5 MHz A1A 无用，删除后 BOM 减少 48 个位号、整页 Layout 面积释放。历史设计数据保留在 `RF-CALC.md` §3/§9、`P6` 相关提交中，仅供参考，不再实施。
 
 ## 8. 天线端口与 VSWR 检测（P7）
 
-- 3.5 MHz：J7 BNC + D7 双向 TVS（SMBJ15A）；144 MHz：J8 SMA + D8 低容 ESD（PESD3V3V1BCSF）。
-- 共用直接取样检波：`OUT_144/RF_OUT → R63/R64(1 k) → TX_FWD → BAT54S → RC → TLV9061 → ADC_VSWR_FWD`；`ANT_144/ANT_3V5 → R65/R66 → TX_REV → … → ADC_VSWR_REV`。
+- 3.5 MHz：J7 BNC + D7 双向 TVS（SMBJ15A）；144 MHz 的 J8 SMA/D8 已随 V2.0 删除。
+- 单波段直接取样检波：`RF_OUT → R64(1 k) → TX_FWD → BAT54S → RC → TLV9061 → ADC_VSWR_FWD`；`ANT_3V5 → R66(1 k) → TX_REV → … → ADC_VSWR_REV`。
 - 判据：`ρ = √(Pre_v/Pre_f)`，`VSWR = (1+ρ)/(1−ρ)`；>2 告警、>3 持续 200 ms 停发。
 - 局限：直接取样方向性有限，Layout 后需实测 FWD/REV 分离度；如不足改定向耦合器（P7 备注已注明 `-20 dB / 直向性 ≥20 dB` 的微带耦合器方案）。
 
@@ -130,14 +119,13 @@ CLK_144 → 预滤(L13–L16/C30–C32) → 2SC3357 A 类驱动(Q3) → 二功�
 详见 **`hardware/docs/ANTENNA-SELECTION.md`**。摘要：
 
 - 3.5 MHz：市售拉杆极限 **5.6 m（ME-56，14 节，M10，¥59）**；底部加感线圈 **49 µH（5.6 m）/ 36.1 µH（8 m）**，1:4 un-un（2:1，12T+12T），抽头调谐；η≈16 %（5.6 m）/32.6 %（8 m）。
-- 144 MHz：**水平半波偶极 996 mm 总长（每臂 498 mm）**，1:1 巴伦；可选正交 turnstile 全向。
-- 安装：地钉+4 根对称地网、垂直极化（3.5 MHz）；离地 ≥1 m、水平极化（144 MHz）。
+- 安装：地钉+4 根对称地网、垂直极化、离地 ≥1 m（3.5 MHz 单波段）。
 
 ## 10. 元件与数据手册核对
 
 详见 **`hardware/docs/DATASHEET-PIN-VERIFY.md`**（22 份手册，含 SHA-256/URL）。结论：
 
-- 11 类 IC/晶体管逐脚核对**全部一致**（TPS562201、AMS1117、Si5351A、TPS54331、UCC27517、TLV9301/9061、MCP4725、AO3401A、2SC3357、BD139、IRF510、S8050、BAT54S、B340A、SMBJ15A）；
+- 现行器件的逐脚核对见 `DATASHEET-PIN-VERIFY.md` 与 `DATASHEET-VERIFY-V2.md`；**2SC3357 / BD139 / TLV9301 / MCP4725 已不再使用**（UL 手册仅作历史保留）。
 - 共 19 条异常（P-01…P-19），本轮修复 4 条：
   - P-02 TLV9061 供 12 V → 换 TLV9301（F-5）；
   - P-10 ESP32-C3 GND 焊盘孤立 → 加 GND 符号（F-1）；
@@ -146,8 +134,8 @@ CLK_144 → 预滤(L13–L16/C30–C32) → 2SC3357 A 类驱动(Q3) → 二功�
 
 ## 11. BOM 与预算
 
-- BOM：`hardware/bom/ARDF-Beacon-HW_BOM.csv`（97 行 / **209 位号**，缺 LCSC 0，缺封装 0）。
-- 核价：`hardware/bom/BOM-COSTED.csv` + `hardware/bom/BUDGET.md`：93/97 行取到立创实时价，**电子料 ¥134.01/板**；单板总成本（5 片打样摊薄 + 10 % 备用金）**≈¥772**；10 片 ≈¥728/板（BUDGET V1.1，含 U7 → TLV9301）。
+- BOM：`hardware/bom/ARDF-Beacon-HW_BOM.csv`（**79 行 / 161 位号**，缺 LCSC 0，缺封装 0）。
+- 核价：`hardware/bom/BOM-COSTED.csv` + `hardware/bom/BUDGET.md`（V2.0）：75/79 行取到立创实时价，**电子料 ¥100.74/板**；单板总成本（5 片打样摊薄 + 10 % 备用金）**≈¥724**；10 片 ≈¥684/板。
 - 采购风险（已处理）：IP2368→BQ25792+CH224Q；IRF510→**IRF510PBF（C727603）**；S8050→**S9013（C239009）**；SWPA6045 22 µH/1 µH→**YNR6045-220M（C341068）/ANR6045T1R0N（C7497118）**；TPS54331DRG4→**TPS54331DR（C9865）**；PTC→**1210L110/16WR（C720185）**；NTC→**KNTC0603/10KJ3950（C20612968）**。
 
 ## 12. 仿真验证（详见 `hardware/docs/ANSYS-SIM.md`）
@@ -157,7 +145,7 @@ ANSYS Electronics Desktop 2025 R2 已打通（授权端口 1055 在 Windows 保�
 | 模型 | 求解状态 | 结果可信度 |
 |---|---|---|
 | `whip35.aedt`（8 m 鞭 + 20 m PEC 地 + z=1.30 m 加感片） | ✅ 求解完成（228k→295k 四面体，2 个自适应步收敛，1.83 M 未知量，~30 min） | ⚠ lumped port 与导体未键合（实测呈 ~0.09 pF 串联电容），**Zin/效率/增益不可用** |
-| `dip144.aedt`（0.99 m 偶极，r=2 mm） | ✅ 144.5/144.7/144.9 MHz 三频点全部收敛（<2 min） | ⚠ 同一端口问题（~3 fF 间隙电容），Zin 不可用 |
+| `dip144.aedt`（0.99 m 偶极） | 历史模型，**144 MHz 已删除，不再使用** | — |
 
 **解析/工程校核（可信，脚本 `analytic_check.py` 可复跑）**：
 - 3.5 MHz 加感鞭：**纯底部加载谐振 L = 33.55 µH**（与设计文档 33.54 µH 一致）；若线圈上移到馈电点以上 1.0 m（模型中 z=1.30 m）→ 谐振需 **37.9 µH**，1.3 m 处需 **39.5 µH**（即**线圈上移需 +4 µH 量级**）；η：Rcoil=1 Ω → 46.9 %，Q=200 实际线圈 → **34.4 %**（与 RF-CALC 32.6 % 一致）；R_total≈10.3 Ω → 直连 50 Ω VSWR **4.9**，1:4 un-un（匝比 2.20）后 **≈1.2**。
@@ -168,11 +156,11 @@ ANSYS Electronics Desktop 2025 R2 已打通（授权端口 1055 在 Windows 保�
 
 | 检查 | 工具 | 结果 |
 |---|---|---|
-| 网表 | `sch_Netlist.getNetlist('JLCEDA')` | **109 网络 / 0 单脚网** |
-| 电气规则 | `sch_Drc.check(true,false,true)` | **0 条** |
-| 文件格式 | `lceda-pro format validate` ×7 | **全部 0 error / 0 warning** |
-| 网络回归 | 修复前后逐脚 diff | 仅 4 处预期差异（R11.2→Q7_GATE；U7 换件重排） |
-| 关键网 | +3V3 28、+12V 15、GND 153、BAT_B+ 13、BAT_B− 7、I²C 7/7、USB 4/4、MOD_DRV 2、MOD_FB 4、Q7_GATE 4 | ✔ |
+| 网表 | `sch_Netlist.getNetlist('JLCEDA')` | **98 网络 / 0 单脚网** |
+| 电气规则 | `sch_Drc.check(true,false,true)` | **1 条 `ATTRMATCHCODE` 警告**（9 个新/二供器件库编号差异，属预期） |
+| 文件格式 | `lceda-pro format validate` ×6 | **全部 0 error** |
+| 网络回归 | 删除 144 前后逐脚 diff | 仅 CLK_144 / TONE_1K / OUT_144 / ANT_144 等 144 相关网络消失，3.5 MHz 链路无变化 |
+| 关键网 | +3V3、+12V、GND 141、BAT_B+ 11、BAT_B− 7、I²C 7/7、TX_FWD 2、TX_REV 2、ADC_VSWR_FWD/REV 各 3 | ✔ |
 
 ## 14. 风险与待办（Layout 前必须清零）
 
@@ -180,19 +168,19 @@ ANSYS Electronics Desktop 2025 R2 已打通（授权端口 1055 在 Windows 保�
 |---|---|---|---|
 | R-01 | ✅ 已修 | BQ77915 AVDD/VTB 接 12.6 V | 本轮改为 AVDD 仅电容、VTB 作 TS 基准、VDD 加 RVDD/CVDD |
 | R-02 | ✅ 已修 | PACK_NEG（Q10.S）未接 GND | 本轮 Q10.S 接 GND |
-| R-03 | 🟠 高 | TONE_1K 双驱动（MCP4725.VOUT + U3.TXD0） | 串 10 kΩ 或去掉 TXD0 连接；固件置 GPIO21 高阻 |
+| R-03 | ✅ 已解决 | TONE_1K 双驱动（MCP4725 + TXD0） | V2.0 删除 MCP4725 与 TONE_1K，U3.TXD0 置 NC |
 | R-04 | ✅ 已修复 | IP2368 充电链已换 BQ25792+CH224Q；BQ77915 SRP/SRN/PRES/LD/OCDP 已按手册修正 | — |
-| R-05 | 🟠 高 | 144 MHz A2A 调制裕量不足（需 13.2–14.5 V > 12 V） | 提高 +PA144 供电至 ~15 V 或降低增益 R9/R10 |
-| R-06 | 🟠 高 | 144 MHz 载波 ERP 0.204 W < 0.25 W | 载波 ≥0.31 W + 滤波 ≤0.5 dB + 短馈线 |
+| R-05 | ✅ 已删除 | 144 MHz A2A 调制裕量不足 | P6 整页删除，不再适用 |
+| R-06 | ✅ 已删除 | 144 MHz ERP 不足 | P6 整页删除，不再适用 |
 | R-07 | 🟠 高 | 3.5 MHz 功率控制缺 PWM/DAC 注入（只有固定 12.56 V） | 在 FB_35 加注入 RC + MCU PWM（或数字电位器） |
-| R-08 | 🟠 高 | 2×2SC3357 PEP 峰值电流超 Ic,max 1.9–4.9× | 台架验证或加第三只并联 |
+| R-08 | ✅ 已删除 | 2×2SC3357 电流超限 | 随 144 MHz 链路删除 |
 | R-09 | ✅ 已修 | D3 B5819W 阴阳极反接（+5V→USB 导通） | 本轮 F-7：镜像后 A→VBUS、K→+5V |
 | R-10 | ✅ 已解决 | IP2368/IRF510/S8050/部分电感停售 | 替代料已选定并落 BOM（见 §11 与 `SELECTION-V2.md`） |
 | R-11 | 🟡 中 | EN 直接接 +3V3（无 RC） | 加 10 kΩ + 1 µF |
 | R-12 | 🟡 中 | ADC 极端驻波时超 3.1 V 推荐量程（未超绝对最大） | 固件按 3.1 V 饱和；或加钳位 |
 | R-13 | 🟡 中 | 3.5 MHz LPF 电容 C13/C28 为 X7R | 改 C0G，指定电感 Q≥100 |
 | R-14 | 🟡 中 | HFSS 两模型已求解，但 lumped port 未与导体键合（AEDT 2025 R2 批处理限制）→ Zin/效率/增益不可信 | GUI 手工画 integration line 重跑（网格已存），或改同轴馈电+波端口 |
-| R-15 | 🟢 低 | P6 重路由后为"总线+网络名"混合风格，部分网络靠同名合并 | Layout 前人工复核 P6 可读性 |
+| R-15 | ✅ 已删除 | P6 可读性 | 页面已删除 |
 | R-16 | 🟢 低 | P3 页面文字注释仍为旧版（Micro-USB、旧分压值） | 更新页面文字 |
 
 ## 15. 版本历史
@@ -200,3 +188,4 @@ ANSYS Electronics Desktop 2025 R2 已打通（授权端口 1055 在 Windows 保�
 | 版本 | 日期 | 变更 |
 |---|---|---|
 | V1.0 | 2026-12-11 | 最终 Layout 前冻结：MCU 换 N4X 后全页复核、修 6 项（F-1…F-6）、补天线/计算/BOM/手册核对文档 |
+| **V2.0** | **2026-12-12** | **射频系统简化：删除 144 MHz 发射机（P6 整页）及 J3/J8/D8/R65/U12；保留 3.5 MHz 单波段；98 网络 / 161 位号 / 电子料 ¥100.74** |

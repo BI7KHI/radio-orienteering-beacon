@@ -1,5 +1,7 @@
 # 数据手册库与引脚核对报告（ARDF 无线电测向信标）
 
+> **注意（V2.0，2026-12-12）**：144 MHz 链路已删除，本文件中 **2SC3357 / BD139 / TLV9301 / MCP4725** 等器件的核对仅作历史参考；现行器件以 `DATASHEET-VERIFY-V2.md` 为准。
+
 - 生成时间：2026-12-11（Asia/Shanghai）
 - 数据来源：`assets/datasheet/_manifest.json`（22 份 PDF，全部经 `%PDF` 头 + PyMuPDF 页数 + SHA-256 校验）；
   原理图网表：`hardware/docs/_work/_nets_round1.json`（110 个网络，179 个器件）；

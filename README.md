@@ -1,49 +1,62 @@
 # RADIO-ORIENTEERING-BEACON
 
-> 一种用于无线电定向运动的信标设备，用于低成本ARDF（无线电定向）比赛和训练。该设备能够发射特定频率的无线电信号，供参赛者使用接收器进行定位和导航。
+> 一种用于无线电定向运动的信标设备，用于低成本 ARDF（无线电定向）比赛和训练。
+> **V2.0 单波段版（2026-12-12）**：射频系统简化为**仅 3.5 MHz 发射机**，删除原 144 MHz 发射链路。
 
 ## 功能特点
 
-- 3.5Mhz/144Mhz频率发射可选
-- 手机APP参数调整
+- **3.5 MHz（80 m 波段）单频发射**：3.510–3.600 MHz，步进 10 kHz，A1A 键控未调制载波
+- 手机 APP / BLE 参数调整
 - 支持多种发射模式（连续发射、间歇发射等）
 - 低功耗设计，适合长时间使用
-- 机载OLED显示屏，支持离线配置
+- 机载 OLED 显示屏，支持离线配置
+- 单波段 VSWR（驻波比）检测与超限停发保护
 
 ## 硬件选型
 
-- 主控选用**ESP32C3**,支持蓝牙配置功能
+- 主控选用 **ESP32-C3-MINI-1-N4X**，支持 BLE 配置
+- **射频（单波段）**：Si5351A 合成 3.5 MHz → 7 阶 LPF → UCC27517 驱动 → **IRF510 Class-C PA**（TPS54331 调压，1–5 W）→ 7 阶 LPF → BNC
+- **天线**：8 m 垂直拉杆 + 底部加感 + 1:4 un-un（水平/双频正交偶极方案已随 144 MHz 删除）
+- **电源**：3S 18650 + BQ77915 保护 + BQ25792 升降压充电（USB-C PD，CH224Q 受电）
 
-完整选型见 [`assets/documents/Hardware-Solution.md`](assets/documents/Hardware-Solution.md)：
-- Si5351A 单芯片双频合成、IRF510 3.5 MHz 功放、2×2SC3357 144 MHz 功放、正交偶极与 8 m 垂直天线。
+完整选型见 [`hardware/docs/SELECTION-V2.md`](hardware/docs/SELECTION-V2.md)；
+原始双波段方案保存在 [`assets/documents/Hardware-Solution.md`](assets/documents/Hardware-Solution.md)（**V1 历史版本，144 MHz 部分已不实施**）。
+
+## 射频系统简化说明（V2.0）
+
+| 项目 | V1（双波段） | V2（单波段） |
+|---|---|---|
+| 原理图页数 | 7 页 | **6 页**（删除 `P6_PA_144`） |
+| 3.5 MHz 链路 | P4 → P5 → P7 | **保留**（P4 → P5 → P7） |
+| 144 MHz 链路 | P4 CLK1 → J3 → P6（2SC3357×3 + BD139 调幅）→ J6 | **整页删除**；CLK1 置 NC |
+| A2A 调幅 | MCP4725 DAC + TLV9061 环路（P3/P6） | **删除**（A1A 无需调制） |
+| 天线口 | J7 BNC（3.5）+ J8 SMA（144） | **仅 J7 BNC**；J8/D8/R65 删除 |
+| 网络 / 位号 | 123 网络 / 209 位号 | **98 网络 / 161 位号** |
+| 单板电子料 | ¥134.01 | **约 ¥120**（详见 `hardware/bom/BUDGET.md`） |
 
 ## 文档与工具
 
 | 内容 | 位置 |
 |---|---|
-| 硬件方案与选型说明 | [`assets/documents/Hardware-Solution.md`](assets/documents/Hardware-Solution.md) |
-| 赛事规则依据（Part B） | `assets/documents/RULES ... PART-B.pdf` |
-| 器件技术手册（13 份 + manifest） | [`assets/datasheet/`](assets/datasheet/) |
-| 可复算计算书 | [`tools/rfcalc.py`](tools/rfcalc.py) |
-| 手册下载与校验 | [`tools/fetch_datasheets.py`](tools/fetch_datasheets.py) |
+| 射频系统方案（单波段 V2.0） | [`hardware/docs/RF-System.md`](hardware/docs/RF-System.md) |
+| 原理图设计说明书（总） | [`hardware/docs/SCHEMATIC-DESIGN-SPEC.md`](hardware/docs/SCHEMATIC-DESIGN-SPEC.md) |
+| 选型决策与改料记录 | [`hardware/docs/SELECTION-V2.md`](hardware/docs/SELECTION-V2.md) |
+| 数据手册逐脚核对（V2 复核） | [`hardware/docs/DATASHEET-VERIFY-V2.md`](hardware/docs/DATASHEET-VERIFY-V2.md) |
+| 各轮复核与 DRC 闭环 | [`hardware/docs/AUDIT.md`](hardware/docs/AUDIT.md) |
+| BOM 与预算 | [`hardware/bom/`](hardware/bom/)（97→79 行，209→161 位号） |
+| 器件技术手册 | [`assets/datasheet/`](assets/datasheet/)（27 份 + manifest） |
+| 可复算计算书 | [`tools/rfcalc.py`](tools/rfcalc.py)、[`hardware/docs/RF-CALC.md`](hardware/docs/RF-CALC.md)（144 MHz 章节为历史保留） |
 | 硬件选型专家 Skill（源） | [`skills/hardware-selection/`](skills/hardware-selection/)（已安装到 `~/.dsh/skills/`） |
 
 ## 电路设计特性
 
-> 对于AI Native设计的考虑，使用嘉立创EDA进行电路设计，Agent工具采用Deepseek Harness + Claude Code 的组合 主力模型Deepseek-V4.1-Flash
-> Agent通过CDP调试EDA软件
-> 项目包含对于此项目的设计Skill，由本人设计的相关项目进行总结
+> 使用嘉立创 EDA 专业版（LCEDA Pro 4.1.126）进行原理图设计；Agent 通过 CLI/CDP 驱动编辑器执行设计、校验与导出。
+> 项目包含针对本项目的设计 Skill，由本人总结。
 
-## V1.0 设计文档（2026-12-11，最终 Layout 前）
+## V2.0 验收状态（2026-12-12）
 
-| 文档 | 说明 |
-|---|---|
-| [hardware/docs/SCHEMATIC-DESIGN-SPEC.md](hardware/docs/SCHEMATIC-DESIGN-SPEC.md) | **原理图设计说明书（总）**：架构、电源、MCU/GPIO、射频链路、天线、验收、风险清单 |
-| [hardware/docs/GPIO-MAP.md](hardware/docs/GPIO-MAP.md) | ESP32-C3-MINI-1-N4X 53 焊盘逐个核对 + strapping 约束 |
-| [hardware/docs/DATASHEET-PIN-VERIFY.md](hardware/docs/DATASHEET-PIN-VERIFY.md) | 22 份器件手册 + 逐脚核对 + 19 条异常（P-01…P-19） |
-| [hardware/docs/RF-CALC.md](hardware/docs/RF-CALC.md) | 3.5 M/144 M 滤波器、功放、加感线圈、天线长度全量可复算计算书 |
-| [hardware/docs/ANTENNA-SELECTION.md](hardware/docs/ANTENNA-SELECTION.md) | 拉杆天线淘宝选型、长度建议、安装与调谐程序 |
-| [hardware/bom/BUDGET.md](hardware/bom/BUDGET.md) | 逐料号核价与单板/小批量预算 |
-| [hardware/docs/AUDIT.md](hardware/docs/AUDIT.md) | 各轮人工改动复核与 DRC 闭环记录 |
-
-验收状态：**109 网络 / 0 单脚网 / DRC 0 / 7 页 format validate 0 error**。
+- **6 页原理图 / 98 网络 / 0 单脚网**
+- DRC：**1 条 `ATTRMATCHCODE` 警告**（9 个新/二供器件的库编号差异，属预期）
+- 6 页 `format validate`：**0 error**
+- BOM：**79 行 / 161 位号**（原 97 行 / 209 位号）
+- 渲染检查图：`hardware/docs/P4_Synth-render-simplified.png`、`P7_Antenna-render-simplified.png`、`P3_MCU-render-simplified.png`
