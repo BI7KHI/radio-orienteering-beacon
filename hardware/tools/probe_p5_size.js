@@ -1,0 +1,11 @@
+const info = await eda.dmt_Project.getCurrentProjectInfo();
+const b = info.data[0];
+const pg = (b.schematic.page || []).find(p => p.name === 'P5_PA_3V5');
+const pi = await eda.dmt_Schematic.getSchematicPageInfo(pg.uuid);
+const tb = pi && pi.titleBlockData ? pi.titleBlockData : {};
+const keys = ['Page Size', 'Width', 'Height', 'Size', 'Border', 'Title Block Position'];
+const out = {};
+for (const k of keys) out[k] = tb[k] || null;
+out.frame = pi && pi.frame ? pi.frame : null;
+out.rawKeys = Object.keys(pi || {});
+return out;

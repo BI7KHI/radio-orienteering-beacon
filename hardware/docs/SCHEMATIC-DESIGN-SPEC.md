@@ -3,10 +3,10 @@
 | 项 | 内容 |
 |---|---|
 | 工程 | `hardware/eda/ARDF-Beacon-HW`（嘉立创 EDA 专业版 V4.1.126） |
-| 版本 | **V2.0 单波段版**（2026-12-12：删除 144 MHz 发射机） |
+| 版本 | **V2.1 单波段版**（2026-12-12：删除 144 MHz 发射机 + J5/J7 合并 + PWM 功率控制） |
 | 日期 | 2026-12-12 |
 | 依据 | IARU R1 ARDF Part-B 规则（`assets/documents/_rules_text.txt`）、`DATASHEET-PIN-VERIFY.md`、`RF-CALC.md`、`BUDGET.md` |
-| 状态 | 原理图电气闭环：**98 网络 / 0 单脚网 / DRC 1 条 ATTRMATCHCODE 警告 / 6 页 format validate 0 error**；144 MHz 链路已删除（见 §7） |
+| 状态 | 原理图电气闭环：**100 网络 / 0 单脚网 / DRC 1 条 ATTRMATCHCODE 警告 / 6 页 format validate 0 error**；144 MHz 已删除（见 §7） |
 
 ---
 
@@ -98,7 +98,7 @@ Si5351 CLK0 → J4 → 7 阶 LPF(L6/L12/L3/L7/L4 + C13/C14/C28/C29) → UCC27517
 
 - 输出 LPF 实测：插损 **0.72/0.76/0.81 dB** @3.51/3.55/3.60 MHz（L_Q=50）；谐波抑制 **49.0 dB @7.02 MHz / 76.7 dB @10.53 MHz**；带内 VSWR ≤1.14（`RF-CALC.md` §1）。
 - PA：`Ropt = Vdd²/(2P)`，12 V/4 W → 18 Ω，Idc ≈ 606 mA；6 V → 1 W。
-- **缺口**：`FB_35` 只有 R14/R15 分压（12.56 V），**没有 PWM/DAC 注入**，无法实现 1–5 W 连续功率控制（`RF-CALC.md` §9-①）。需在 R14 下端加 PWM 注入 RC + MCU 引脚（或改用数字电位器）。
+- **功率控制（V2.1 已实现，R-07 关闭）**：`FB_35` 由 R14/R15 定 12.56 V；MCU **GPIO21（U3 pad 31/TXD0）**输出 PWM_35 → R77 10 kΩ + C73 1 µF（fc≈16 Hz）→ D9 1N4148W → R79 22 kΩ 注入 FB_35。注入电流 `I=(Vp−0.8−0.6)/22k`，`Vout=12.56−100k·I`：PWM 0%≈12.56 V（≈4 W），PWM 100%≈3.9 V，**6–12.5 V（1–4 W）对应 PWM 约 43–86%**；二极管保证 MCU 未驱动时不影响默认 12.56 V。
 - 键控：Q2（GATE_KEY）切断 PA 供电，实现 A1A。
 
 ## 7. 144 MHz 链路与 A2A 调幅（P6）——**已删除（V2.0）**
@@ -134,8 +134,8 @@ Si5351 CLK0 → J4 → 7 阶 LPF(L6/L12/L3/L7/L4 + C13/C14/C28/C29) → UCC27517
 
 ## 11. BOM 与预算
 
-- BOM：`hardware/bom/ARDF-Beacon-HW_BOM.csv`（**79 行 / 161 位号**，缺 LCSC 0，缺封装 0）。
-- 核价：`hardware/bom/BOM-COSTED.csv` + `hardware/bom/BUDGET.md`（V2.0）：75/79 行取到立创实时价，**电子料 ¥100.74/板**；单板总成本（5 片打样摊薄 + 10 % 备用金）**≈¥724**；10 片 ≈¥684/板。
+- BOM：`hardware/bom/ARDF-Beacon-HW_BOM.csv`（**80 行 / 165 位号**，缺 LCSC 0，缺封装 0）。
+- 核价：`hardware/bom/BOM-COSTED.csv` + `hardware/bom/BUDGET.md`（V2.1）：80/80 行取到立创实时价，**电子料 ¥97.50/板**；单板总成本（5 片打样摊薄 + 10 % 备用金）**≈¥718**；10 片 ≈¥679/板。
 - 采购风险（已处理）：IP2368→BQ25792+CH224Q；IRF510→**IRF510PBF（C727603）**；S8050→**S9013（C239009）**；SWPA6045 22 µH/1 µH→**YNR6045-220M（C341068）/ANR6045T1R0N（C7497118）**；TPS54331DRG4→**TPS54331DR（C9865）**；PTC→**1210L110/16WR（C720185）**；NTC→**KNTC0603/10KJ3950（C20612968）**。
 
 ## 12. 仿真验证（详见 `hardware/docs/ANSYS-SIM.md`）
@@ -156,11 +156,11 @@ ANSYS Electronics Desktop 2025 R2 已打通（授权端口 1055 在 Windows 保�
 
 | 检查 | 工具 | 结果 |
 |---|---|---|
-| 网表 | `sch_Netlist.getNetlist('JLCEDA')` | **98 网络 / 0 单脚网** |
+| 网表 | `sch_Netlist.getNetlist('JLCEDA')` | **100 网络 / 0 单脚网** |
 | 电气规则 | `sch_Drc.check(true,false,true)` | **1 条 `ATTRMATCHCODE` 警告**（9 个新/二供器件库编号差异，属预期） |
 | 文件格式 | `lceda-pro format validate` ×6 | **全部 0 error** |
 | 网络回归 | 删除 144 前后逐脚 diff | 仅 CLK_144 / TONE_1K / OUT_144 / ANT_144 等 144 相关网络消失，3.5 MHz 链路无变化 |
-| 关键网 | +3V3、+12V、GND 141、BAT_B+ 11、BAT_B− 7、I²C 7/7、TX_FWD 2、TX_REV 2、ADC_VSWR_FWD/REV 各 3 | ✔ |
+| 关键网 | +3V3、+12V、GND 141、BAT_B+ 11、BAT_B− 7、I²C 7/7、ANT_3V5 5、TX_FWD 2、TX_REV 2、PWM_35 2、RC_FILT 4、INJ_C 2、FB_35 4 | ✔ |
 
 ## 14. 风险与待办（Layout 前必须清零）
 
@@ -172,7 +172,7 @@ ANSYS Electronics Desktop 2025 R2 已打通（授权端口 1055 在 Windows 保�
 | R-04 | ✅ 已修复 | IP2368 充电链已换 BQ25792+CH224Q；BQ77915 SRP/SRN/PRES/LD/OCDP 已按手册修正 | — |
 | R-05 | ✅ 已删除 | 144 MHz A2A 调制裕量不足 | P6 整页删除，不再适用 |
 | R-06 | ✅ 已删除 | 144 MHz ERP 不足 | P6 整页删除，不再适用 |
-| R-07 | 🟠 高 | 3.5 MHz 功率控制缺 PWM/DAC 注入（只有固定 12.56 V） | 在 FB_35 加注入 RC + MCU PWM（或数字电位器） |
+| R-07 | ✅ 已修 | 3.5 MHz 功率控制缺 PWM 注入 | V2.1：GPIO21 PWM_35 → R77/C73 → D9 → R79 22 k → FB_35，1–5 W 连续可调 |
 | R-08 | ✅ 已删除 | 2×2SC3357 电流超限 | 随 144 MHz 链路删除 |
 | R-09 | ✅ 已修 | D3 B5819W 阴阳极反接（+5V→USB 导通） | 本轮 F-7：镜像后 A→VBUS、K→+5V |
 | R-10 | ✅ 已解决 | IP2368/IRF510/S8050/部分电感停售 | 替代料已选定并落 BOM（见 §11 与 `SELECTION-V2.md`） |
@@ -188,4 +188,5 @@ ANSYS Electronics Desktop 2025 R2 已打通（授权端口 1055 在 Windows 保�
 | 版本 | 日期 | 变更 |
 |---|---|---|
 | V1.0 | 2026-12-11 | 最终 Layout 前冻结：MCU 换 N4X 后全页复核、修 6 项（F-1…F-6）、补天线/计算/BOM/手册核对文档 |
-| **V2.0** | **2026-12-12** | **射频系统简化：删除 144 MHz 发射机（P6 整页）及 J3/J8/D8/R65/U12；保留 3.5 MHz 单波段；98 网络 / 161 位号 / 电子料 ¥100.74** |
+| V2.0 | 2026-12-12 | 射频系统简化：删除 144 MHz 发射机（P6 整页）及 J3/J8/D8/R65/U12；保留 3.5 MHz 单波段；98 网络 / 161 位号 / 电子料 ¥100.74 |
+| **V2.1** | **2026-12-12** | **J5/J7 合并（单 BNC 直连）+ TPS54331 FB PWM 注入（GPIO21，1–5 W）；100 网络 / 165 位号 / 电子料 ¥97.50** |

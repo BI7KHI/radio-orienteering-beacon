@@ -26,7 +26,7 @@
 | 26 | IO18 | GPIO18 / USB D− | `USB_DM` | ✔ 固定 USB 功能 |
 | 27 | IO19 | GPIO19 / USB D+ | `USB_DP` | ✔ |
 | 30 | RXD0 | GPIO20 / U0RXD | `USER_KEY` | ✔ 复用为普通 GPIO |
-| 31 | TXD0 | GPIO21 / U0TXD | `TONE_1K` | ⚠ 与 MCP4725 VOUT 同网，见 §3 |
+| 31 | TXD0 | GPIO21 / U0TXD | `PWM_35` | ✔ 复用为 LEDC PWM → TPS54331 FB 功率控制（V2.1；MCP4725/TONE_1K 已删除） |
 
 ## 2. Strapping / 启动约束（手册 §4）
 
@@ -40,7 +40,7 @@
 
 ## 3. 仍需注意的三项
 
-1. **TONE_1K 双驱动**：`TONE_1K` = MCP4725.VOUT + U3.TXD0 + U7.IN+。两个推挽输出并在同一网络：
+1. ~~TONE_1K 双驱动~~（V2.1 已解决）：MCP4725 与 TONE_1K 随 144 MHz 链路删除，GPIO21 改作 `PWM_35`（功率控制）。历史记录：
    - 启动时 ROM 会从 U0TXD 打印（约几十 ms），此时 PA 尚未使能，无射频风险；
    - 但固件必须把 GPIO21 配置为**输入/高阻**，否则 UART 输出会与 DAC 抢线并使调制失真。
    - 建议（Layout 前决定）：在 U3.31 与 TONE_1K 之间串 10 kΩ，或直接去掉该连接（DAC 已是主音源）。
@@ -59,4 +59,4 @@
 | 编码器 | A=IO8、B=IO7、按键=IO10 |
 | BOOT / USER 键 | IO9 / IO20(RXD0) |
 | USB | D−=IO18、D+=IO19 |
-| 调制音频 | TXD0(GPIO21) 必须高阻；DAC 输出 TONE_1K |
+| 功率控制 | GPIO21(PWM_35) 输出 20 kHz PWM，经 RC 滤波后注入 TPS54331 FB |

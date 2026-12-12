@@ -27,7 +27,7 @@ for (const pg of (b.schematic.page || [])) {
     const pi = await eda.dmt_Schematic.getSchematicPageInfo(pg.uuid);
     if (!pi || !pi.titleBlockData || !pi.titleBlockData.Version) { out.pages.push({ page: pg.name, err: 'no Version' }); continue; }
     const r = await eda.dmt_Schematic.modifySchematicPageTitleBlock(true, {
-      Version: { showTitle: true, showValue: true, value: 'V2.0' },
+      Version: { showTitle: true, showValue: true, value: 'V2.1' },
     });
     out.pages.push({ page: pg.name, ok: r ? 1 : 0 });
   } catch (e) { out.pages.push({ page: pg.name, err: (e.code || String(e)) }); }

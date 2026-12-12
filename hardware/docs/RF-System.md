@@ -37,13 +37,13 @@
  25 MHz XTAL ─→ Si5351 ─┬─ CLK0 3.51–3.60 MHz ─→ [J1] ─→ 7阶LPF ─→ UCC27517 ─→ IRF510 C类 ──┐
     (I²C 配置)          └─ CLK1 关闭（pin 9 NC）                                            │
                                                                                             ▼
-   P5_PA_3V5: 匹配网络 + 7 阶 LPF（50 Ω） ─→ [J5] BNC ──(同轴)──→ [J7] BNC ─→ 8 m 垂直拉杆(加感+un-un)
+   P5_PA_3V5: 匹配网络 + 7 阶 LPF（50 Ω） ─→ ANT_3V5 ──(单板直连)──→ [J7] BNC ─→ 8 m 垂直拉杆(加感+un-un)
                                                                                             │
    单波段 VSWR： RF_OUT ─R64─→ TX_FWD ─→ D4(BAT54S) ─→ RC ─→ U8 ─→ ADC_VSWR_FWD → IO1
                  ANT_3V5 ─R66─→ TX_REV ─→ D5(BAT54S) ─→ RC ─→ U9 ─→ ADC_VSWR_REV → IO2
 ```
 
-> 说明：J5（P5 PA 输出 BNC）与 J7（P7 天线 BNC）之间用 50 Ω 同轴线连接；P7 的取样点在 J7 之前，故 FWD 取 PA 输出、REV 取天线口。
+> 说明：V2.1 起 **J5 已删除**，P5 PA 输出网络 `ANT_3V5` 直接与 P7 的 J7 BNC 同名合并（单板直连，无需同轴线）；FWD 取 PA 输出（R64），REV 取天线口（R66）。
 
 ## 3. 3.5 MHz 发射链路（P5_PA_3V5）
 
@@ -54,7 +54,7 @@
 | 驱动 | **UCC27517**（VDD 12 V，IN+ = CLK_3V5） | 0/12 V 栅驱动 |
 | 末级 | **IRF510** Class-C，漏极由 TPS54331 调压 | 12 V → 4 W，6 V → 1 W |
 | 输出匹配 | 并联谐振 + L 型匹配 + 7 阶 LPF | 50 Ω |
-| 功率控制 | TPS54331 FB 注入 PWM（SS_35/COMP_35/FB_35） | `P ∝ Vdd²`，覆盖 1–5 W（R-07 待固件实现） |
+| 功率控制 | **GPIO21 PWM_35 → R77 10k + C73 1µF → D9 1N4148W → R79 22k → FB_35** | `Vout=12.56−100k·I`，12.56 V→3.9 V，**1–5 W 连续可调（R-07 已实现）** |
 | 键控 | Q2（GATE_KEY）切断 PA 供电 | A1A 通断键控 |
 
 **核算**：`Ropt = Vdd²/(2P) = 12²/(2×4) = 18 Ω`；12 V/4 W 时漏极电流约 0.6 A；LPF fc ≈ 4.5 MHz，二次/三次谐波抑制 >40 dB。
@@ -88,5 +88,5 @@ REV: ANT_3V5 (3.5 天线口) ─R66(1k)─→ TX_REV → D5(BAT54S) → REV_DET 
 1. **A1A 键控**：确认 Q2 的开关速度与包络（无拖尾），键速 8–15 WPM；
 2. **功率标定**：3.5 MHz 用功率计标定 Vdd–Pout 曲线（6–12 V，1–5 W）；
 3. **VSWR 分辨率**：直接取样的方向性有限，需实测 FWD/REV 分离度，必要时改做定向耦合器；
-4. **TPS54331 FB 注入**（R-07）：SS_35/COMP_35 需由 MCU PWM + RC 给出，当前仅留网络；
+4. ~~TPS54331 FB 注入~~（R-07 已实现）：GPIO21 PWM → R77/C73 → D9 → R79 → FB_35，Layout 时 RC 靠近 FB 引脚；
 5. 删除 144 后，P4 的 CLK1、P7 的 J8/D8/R65、P3 的 U12 均已 NC/删除，Layout 时对应区域可留空。
