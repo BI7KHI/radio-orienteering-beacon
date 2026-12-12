@@ -755,3 +755,12 @@ Q11（AO3407 P-MOS）：S=BAT_B+、D=12V、G=GATE_CTRL。
 | 页面文字 | P6 标题栏文字 "P7 ANTENNA..." 已改为 **"P6 ANTENNA PORTS + VSWR DETECTOR"** |
 
 **结论**：重命名未影响任何电气连接（跨页网络按网名合并，与页名无关）；电气连接正确。
+
+---
+
+## 第 20 轮：CH224Q 未连接引脚（NC）核对（2026-12-12）
+
+- U13 未连接引脚 **2(CFG2/SCL)、3(CFG3/SDA)、4(DP)、5(DM)、10(PG)** 均已有 **No-Connect** 标识（源文件 `NO_CONNECT=yes`；DRC 无 `CHECKFLOATPIN`）；
+- 手册核对：CFG2/CFG3 单电阻配置可悬空 ✔；PG 开漏未用可悬空 ✔；**DP/DM 在参考原理图中接 Type-C D+/D−**，当前保留 NC 属"PD-only"取舍（PD 走 CC 不受影响，BC1.2 不可用）；
+- 其余：VHV/VBUS 同接 `USB_VBUS`（手册要求短接）✔；CFG1 24 kΩ→12 V ✔；EP→GND ✔；C59 1 µF 在 VHV 对地 ✔。
+- 本轮不改图；DP/DM 是否接 J10 D+/D− 待确认。
