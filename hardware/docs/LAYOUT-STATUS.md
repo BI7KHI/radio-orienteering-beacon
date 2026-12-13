@@ -1,43 +1,41 @@
-# PCB Layout 状态（R5，2026-12-14）
+# PCB Layout 状态（R6，2026-12-14）
 
-> 对象：`hardware/eda/ARDF-Beacon-HW/pcb/PCB1.epcb2`
-> 板框 100×90 mm / 2 层；电源在背面，射频与 MCU 在正面；8 个锁定锚点三轮未动。
-> R5：用 rip-up 参数把高扇出网络布通，Clearance 46→18；但布线/间距互相拉扯，仍未到 DRC 全绿。
+> 板框 100×90 mm / 2 层；电源在背面；8 个锁定锚点未动。
+> R6：打通 **CDP → 渲染进程 → 内部 API** 通道，找到隐藏的 `pcb_PrimitivePour.rebuildAllCopperRegions()`；但重建覆铜并不能修复 GND 连通（84 个焊盘仍孤立）。
 
-## 1. 本轮做了什么
+## 1. 本轮打通的能力
 
-1. **rip-up 布线参数**：`rounds:10, pfPasses:8, maxRip:3, cluster:[200,400], clusterTries:4`。
-   - `+3V3`（28 残端）一次布通、残端归零；此前 90 s 卡在 20%。
-2. 用同配方重布 43 个残端网络：多数 completed，`USB_VBUS`/`USB_VBUS_DEV`/`VC1_N`/`VC2_N`/`BZ_N` 仍会挂住（作业返回空、编辑器里残留）。
-3. 覆铜用 `skipNets=全网络 + pours` 重填两次（`poured=2`）。
-4. 按网络删除违规走线并用 16 mil 重布：**Clearance 46 → 18**。
+1. 以 `--remote-debugging-port=9222` 重启 LCEDA 并直接打开工程，`/json/list` 拿到 editor 页面。
+2. CDP `Runtime.evaluate` 里 `window._EXTAPI_ROOT_` 就是 `eda` 命名空间（`pcb_Document`/`pcb_PrimitivePour`/`pcb_Drc` …）。
+3. `_EXTAPI_ROOT_.pcb_PrimitivePour` 上有**文档里没有的**四个方法：
+   - `rebuildAllCopperRegions()`
+   - `rebuildCopperRegionsByLayer(...)`
+   - `rebuildPlaneCopperRegions(...)`
+   - `rebuildCopperRegionsByIds(...)`
+4. 调用 `rebuildAllCopperRegions()` 成功返回两块覆铜的填充多边形，`pcb_Document.save()` 落盘。
 
-## 2. 当前实测
+## 2. 验证结果
 
-| 项 | R4 | R5 |
-|---|---|---|
-| 未布线网络 | 45 | **40** |
-| 过孔 | 199 | 200 |
-| 导线 | 3092 mm | 3114 mm |
-| Clearance | 23 | **18** |
-| Connection | 238（GND 79） | 233（GND 81 + 39 网） |
-| 覆铜 | 2 已填 | 2 已填 |
+| 操作 | Clearance | Connection | GND |
+|---|---|---|---|
+| 重建前 | 18 | 237 | 84 |
+| `rebuildAllCopperRegions` 后 | 18 | 237 | 84 |
+| `preserveSilos:true` + 重建 | 18 | **429** | **276** |
+| 改回 `preserveSilos:false` + 重建 | 18 | 237 | 84 |
 
-## 3. 结论：headless 自动布线到这里是天花板
+结论：GND 的 84 个孤立焊盘不是“覆铜没重建”，而是**被走线切开的局部铜岛**（silo 被移除）。`preserveSilos:true` 会保留孤岛但 DRC 反而更差，不可取。
 
-- 多布一个网络 → Clearance 涨；删线重布 → Connection 涨。两套指标在 **18–46 / 207–238** 区间来回，三轮（R3/R4/R5）没有收敛到 0。
-- 高扇出网络（USB_VBUS 17、VC3_N 5、VC1/VC2、BZ_N）会直接把作业挂死，编辑器里留残留作业。
-- GND 覆铜已填充，但约 80 个 GND 焊盘被密集走线切断，铺铜连不到；API 没有“重建覆铜/热焊盘”能力。
+## 3. 当前状态
 
-## 4. 需要换的手段（R6）
+- 未布线 40 网络；Clearance 18（TH/Hole/Slot 与走线/过孔）；Connection 237（GND 84 + 39 网残端）。
+- **仍不是 DRC 通过的交付物。**
 
-| 手段 | 说明 |
-|---|---|
-| CDP/GUI 通道 | `viewer/native-start.ps1`（`--remote-debugging-port=9222`）+ `cdp.mjs` 转发点击，用界面里的交互式布线与“重建覆铜”补 API 做不到的部分 |
-| 人工介入 | 在编辑器里对 40 个网络做交互式布线（3.5 MHz 板子，手工布 40 个网络约 1–2 小时） |
-| 降级交付 | 接受 18 条 TH/Hole 间距 + 40 网络飞线，出“布局 + 部分布线”评审版，不宣称 DRC 通过 |
+## 4. 下一步选项（需要拍板）
+
+1. **CDP 驱动 GUI 交互布线**：用 CDP `Input.dispatchMouseEvent` 在编辑器里点菜单/走线，逐个补 40 个网络与 GND 缝合；工作量最大但自动化程度最高。
+2. **人工在编辑器里布这 40 个网络**（1–2 小时）。
+3. **降级交付**：出“布局 + 部分布线”评审版 + DRC 例外清单，不宣称通过。
 
 ## 5. 截图
 
-- 顶层：`layout/pcb-top-r5.png`（GND 已填充，走线密度可见）
-- 底层：`layout/pcb-bottom-r5.png`
+- 顶层：`layout/pcb-top-r5.png`、底层：`layout/pcb-bottom-r5.png`（R5 铜层，本 R6 仅重建填充，版图不变）
