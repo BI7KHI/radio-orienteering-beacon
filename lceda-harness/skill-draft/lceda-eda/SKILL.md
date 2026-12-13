@@ -645,3 +645,78 @@ if len({ref for ref, _ in sel}) < 2: continue
 编辑器**每次保存都会丢一部分 ATTR 字段**（rotation/keyVisible/...），导致 `format validate` 反复报错；
 当时代码用"改文件 → 重启"来处理，于是每轮都要杀一次进程。正确做法是级别 2，并在一次会话内把
 所有页面一起修完、只重载一次。
+
+## 26. PCB 布局（本机实测，2026-12-14）
+
+原理图定了之后，PCB 侧完全是另一套 API。以下全部经 `ARDF-Beacon-HW`（100×90 mm / 2 层 / 171 器件 / 101 网络）实测。
+
+### 26.1 打开与读状态
+
+```js
+const info = await eda.dmt_Project.getCurrentProjectInfo();
+const b = info.data[0];
+await eda.dmt_EditorControl.openDocument(b.pcb.uuid);
+await eda.dmt_EditorControl.waitForDocumentReady(b.pcb.uuid, 30000); // 必须 true
+```
+
+- **刚 `open` 完不要立刻读**：`getCurrentProjectInfo()` 可能 `data` 为空，轮询 `data[0].pcb.uuid`。
+- `pcb_PrimitiveComponent.getAll()` 返回 171 个对象；用 `getState_Designator()/getState_X()/getState_Y()/getState_Rotation()/getState_PrimitiveLock()/getState_Layer()` 取字段。
+- **注意**：`getState_Layer()` 返回对象，直接 JSON 序列化常变成 `{}`；要层号取 `.id`（1=Top，2=Bottom）。
+- `getAllPins()` 返回**绝对坐标**的焊盘（`getState_X/Y()`），这是算包围盒、做碰撞检查最可靠的来源；`getState_Pads()` 只有 padNumber/net，没有几何。
+
+### 26.2 板框与板信息
+
+- 板框在 `.epcb2` 里是 `POLY` 记录：`"polyType":"BOARD_OUTLINE"`、`layerId:11`、`path:["R",x,y,w,h,rot,r]`、`locked:true`。本工程 `["R",0,3545,3937.0079,3543.3071,0,78.7402]` 对应 **100×90 mm、R2 mm 圆角**。
+- `pcb_PrimitivePolyline.getAll()` 能拿到它（`getState_Layer()==11`），`pcb_PrimitiveLine.getAll()` 拿不到。
+- **板框不能用 `pcb_PrimitiveLine.create` 画**；它明确只用于走线。
+- `pcb_ManufactureData.getPcbInfoFile()` 导出一份 UTF-8 体检报告：板子尺寸、铜箔层数、元件总数/顶底分布、焊盘（表贴/金属化孔）、网络总数与**未布线数**、过孔、铺铜、挖槽、导线长度。**收尾必读**。
+- `pcb_Layer.getAllLayers()` 有，`pcb_Layer.getAll()` 不存在；铜层数用 `getTheNumberOfCopperLayers()`。
+
+### 26.3 移动/换面/锁定
+
+```js
+await eda.pcb_PrimitiveComponent.modify(primitiveId, { x: 1000, y: 800, rotation: 90, layer: 2 });
+```
+
+- `layer:2` 即翻到背面；`rotation` 0/90/180/270。
+- `getState_PrimitiveLock()===true` 的器件是用户锁定的，**任何自动布局/移动脚本必须先过滤**。
+- 先在工程**副本**上试跑并导出 PDF 看效果，再动正式工程；用户开着窗口时，`session list` 里的 `origin:"user"` 会话可以被 `invoke` 直接读写（避免文件级冲突），但会实时改用户画面，读操作无妨，写操作要先确认。
+
+### 26.4 走线
+
+```js
+const line = await eda.pcb_PrimitiveLine.create(net, layer, x1, y1, x2, y2, width, lock);
+```
+
+- `layer` 1/2；`width` 单位 mil，缺省按层默认线宽。
+- 与已有图元相交会被**原生分割**，调用 N 次可能得到 N+ 段，几何校验不能只比段数。
+- 电源宽度按电流：1 A 用 40–60 mil，3 A 用 80–100 mil（1 oz 外层）；本工程 12 V/1 A 主路取 60 mil。
+
+### 26.5 自动布线（作业模型）
+
+```js
+const job = await eda.pcb_Document.startAutoRouting({ layers: [1, 2] });
+// -> { jobId: 'autoroute-1' }
+const st = await eda.pcb_Document.getAutoJobStatus(job.jobId); // state/progress
+```
+
+- **必须轮询到 `completed` 才会提交几何**；`cancelAutoJob` 或外部超时会把已算的走线/过孔全部丢弃。
+- 官方推荐 `optimization: ULTRA_FAST` + `engineConfig`；常规引擎在 171 器件/101 网络上进度可能长时间停在 1%，要有心理预期或改极速引擎。
+- 自动布线作用于**当前激活 PCB**；没激活会 `DOCUMENT_NOT_ACTIVE`。
+
+### 26.6 DRC 与交付前门禁
+
+| 检查 | 调用 | 合格线 |
+|---|---|---|
+| DRC 布尔 | `pcb_Drc.check(true,false,false)` | `true` |
+| DRC 明细 | `pcb_Drc.checkDetailed(...)` | 逐条定位 |
+| 未布线 | `getPcbInfoFile()` 的「未布线」 | 0 |
+| 过孔/铺铜 | 同上 | 按设计 |
+| 板框 | `zoomToBoardOutline()` 返回 true | true |
+
+### 26.7 本工程踩到的坑
+
+1. **坐标极大 ≠ 板外**：用户可能把器件先摊在画布上做“备料区”（本工程出现过 x=14123、y=-8739 的散件），板框只在 (0,3545)+100×90 区域内；布局第一步是判断哪些在板内、哪些是备料。
+2. **封装焊盘尺寸差异大**：TNR6045 电感 6×6 mm、TO-220 约 10.4×4.6 mm，按 0603 的间距排会互相压；排布必须用每个器件的焊盘包围盒，不能统一间距。
+3. **用户锁定件**：本工程锁了 OLED1、RF1；脚本移动了 167 件，锁定件保持原位，`moves` 里必须显式排除。
+4. **双面板**：电源/BMS 翻到背面后，与正面的 PA/MCU 通过过孔连接；铺铜前先确认背面器件不会把地平面切碎。
